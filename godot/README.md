@@ -22,3 +22,10 @@ Open this folder in Godot 4.x and run `scenes/main.tscn`.
 
 
 Android APK builds are handled by `.github/workflows/build-godot-android.yml` on GitHub Actions.
+
+
+## Combat update
+- Character-specific cursed techniques with individual damage, range, cooldown and visual color.
+- Domain expansion ultimates with arena-wide impact, unique domain titles, screen flash and shake.
+- Floating damage numbers and impact sparks.
+- Keyboard: L/C for technique, U/V for domain expansion. Mobile: use the two new battle HUD buttons.
