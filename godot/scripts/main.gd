@@ -518,41 +518,54 @@ func _remove_fighters() -> void:
     enemy = null
 
 func _build_battle_hud() -> void:
+    var compact := get_viewport_rect().size.x < 1100.0
     var top := HBoxContainer.new()
     top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-    top.offset_left = 24
-    top.offset_right = -24
-    top.offset_top = 12
-    top.offset_bottom = 64
+    top.offset_left = 14
+    top.offset_right = -14
+    top.offset_top = 10
+    top.offset_bottom = 58
     ui_root.add_child(top)
-    top.add_child(_make_button("← ВЫХОД", _show_hub, Color("#343650"), Vector2(145, 44)))
+    top.add_child(_make_button("←", _show_hub, Color("#343650"), Vector2(54, 42)))
     top.add_spacer(false)
-    top.add_child(_make_label(["ТОКИЙСКАЯ ШКОЛА","СИБУЯ","СТАНЦИЯ МЕТРО","ПРОКЛЯТЫЙ ХРАМ"][selected_arena] + "  /  СЛУЧАЙНЫЙ ПРОТИВНИК", 17, Color("#f0bd83")))
+    top.add_child(_make_label(["ТОКИЙСКАЯ ШКОЛА","СИБУЯ","СТАНЦИЯ МЕТРО","ПРОКЛЯТЫЙ ХРАМ"][selected_arena], 15 if compact else 18, Color("#f0bd83")))
     top.add_spacer(false)
-    top.add_child(_make_label("КОМБО: J / Z   •   РЫВОК: K / X", 13, Color("#aaa8c5")))
-    var bottom := HBoxContainer.new()
+    top.add_child(_make_label("VS  /  БОЙ" if compact else "СЛУЧАЙНЫЙ ПРОТИВНИК", 12, Color("#aaa8c5")))
+    var bottom := VBoxContainer.new()
     bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-    bottom.offset_left = 20
-    bottom.offset_right = -20
-    bottom.offset_top = -86
-    bottom.offset_bottom = -12
-    var left_button := _make_button("◀", func(): touch_move = -1.0, Color("#343650"), Vector2(90, 68))
-    var right_button := _make_button("▶", func(): touch_move = 1.0, Color("#343650"), Vector2(90, 68))
+    bottom.offset_left = 12
+    bottom.offset_right = -12
+    bottom.offset_top = -154 if compact else -88
+    bottom.offset_bottom = -8
+    bottom.add_theme_constant_override("separation", 6)
+    ui_root.add_child(bottom)
+    var controls := HBoxContainer.new()
+    controls.add_theme_constant_override("separation", 6)
+    bottom.add_child(controls)
+    var left_button := _make_button("◀", func(): touch_move = -1.0, Color("#343650"), Vector2(62 if compact else 82, 58))
+    var right_button := _make_button("▶", func(): touch_move = 1.0, Color("#343650"), Vector2(62 if compact else 82, 58))
     left_button.button_down.connect(func(): touch_move = -1.0)
     left_button.button_up.connect(_stop_left)
     right_button.button_down.connect(func(): touch_move = 1.0)
     right_button.button_up.connect(_stop_right)
-    bottom.add_child(left_button)
-    bottom.add_child(right_button)
-    bottom.add_spacer(false)
-    bottom.add_child(_make_button("ПРЫЖОК", func(): player.jump(), Color("#426b9b"), Vector2(115, 68)))
-    bottom.add_child(_make_button("УДАР", _player_attack, Color("#b74c68"), Vector2(115, 68)))
-    bottom.add_child(_make_button("РЫВОК", func(): player.dash(), Color("#8056bd"), Vector2(95, 68)))
+    controls.add_child(left_button)
+    controls.add_child(right_button)
+    controls.add_spacer(false)
+    controls.add_child(_make_button("ПРЫЖОК", func(): player.jump(), Color("#426b9b"), Vector2(82 if compact else 105, 58)))
+    controls.add_child(_make_button("УДАР", _player_attack, Color("#b74c68"), Vector2(82 if compact else 105, 58)))
+    controls.add_child(_make_button("РЫВОК", func(): player.dash(), Color("#8056bd"), Vector2(72 if compact else 90, 58)))
     var tech: Dictionary = TECHNIQUES[selected_index]
-    bottom.add_child(_make_button("ТЕХНИКА: " + tech.name, _use_technique, tech.color, Vector2(175, 68)))
-    bottom.add_child(_make_button("РАСШИРЕНИЕ ТЕРРИТОРИИ", _use_domain, Color("#6c4ca8"), Vector2(190, 68)))
-    ui_root.add_child(bottom)
-
+    if compact:
+        var skills := HBoxContainer.new()
+        skills.add_theme_constant_override("separation", 8)
+        bottom.add_child(skills)
+        skills.add_spacer(false)
+        skills.add_child(_make_button("ТЕХНИКА  /  " + tech.name, _use_technique, tech.color, Vector2(210, 54)))
+        skills.add_child(_make_button("РАСШИРЕНИЕ ТЕРРИТОРИИ", _use_domain, Color("#6c4ca8"), Vector2(210, 54)))
+        skills.add_spacer(false)
+    else:
+        controls.add_child(_make_button("ТЕХНИКА", _use_technique, tech.color, Vector2(135, 58)))
+        controls.add_child(_make_button("РАСШИРЕНИЕ", _use_domain, Color("#6c4ca8"), Vector2(150, 58)))
 func _show_battle_result() -> void:
     var overlay := ColorRect.new()
     overlay.color = Color(0.025, 0.02, 0.07, 0.78)
