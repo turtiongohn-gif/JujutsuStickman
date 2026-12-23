@@ -1,48 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="700" height="900" viewBox="0 0 700 900">
-<defs>
- <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4ede3"/><stop offset=".56" stop-color="#f4ede3"/><stop offset="1" stop-color="#9d665e"/></linearGradient>
- <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20232a"/><stop offset=".48" stop-color="#111725"/><stop offset="1" stop-color="#d9c9ad"/></linearGradient>
- <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".25"/><stop offset=".22" stop-color="#20232a"/><stop offset="1" stop-color="#111522"/></linearGradient>
- <radialGradient id="aura"><stop stop-color="#d9c9ad" stop-opacity=".52"/><stop offset=".6" stop-color="#d9c9ad" stop-opacity=".14"/><stop offset="1" stop-color="#d9c9ad" stop-opacity="0"/></radialGradient>
- <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#f8f2d7"/><stop offset=".45" stop-color="#75869a"/><stop offset="1" stop-color="#222b3c"/></linearGradient>
-</defs>
-<ellipse cx="350" cy="425" rx="300" ry="410" fill="url(#aura)"/>
-<path d="M92 520 Q10 370 150 250 M600 520 Q680 360 550 250" fill="none" stroke="#d9c9ad" stroke-width="8" opacity=".34"/>
-<path d="M115 420 Q45 530 125 625 M585 420 Q655 530 575 625" fill="none" stroke="#d9c9ad" stroke-width="5" opacity=".23"/>
-<circle cx="80" cy="180" r="3" fill="#d9c9ad" opacity=".68"/><circle cx="177" cy="233" r="4" fill="#d9c9ad" opacity=".68"/><circle cx="274" cy="286" r="5" fill="#d9c9ad" opacity=".68"/><circle cx="371" cy="339" r="3" fill="#d9c9ad" opacity=".68"/><circle cx="468" cy="392" r="4" fill="#d9c9ad" opacity=".68"/><circle cx="565" cy="445" r="5" fill="#d9c9ad" opacity=".68"/><circle cx="122" cy="498" r="3" fill="#d9c9ad" opacity=".68"/><circle cx="219" cy="551" r="4" fill="#d9c9ad" opacity=".68"/><circle cx="316" cy="604" r="5" fill="#d9c9ad" opacity=".68"/><circle cx="413" cy="657" r="3" fill="#d9c9ad" opacity=".68"/><circle cx="510" cy="210" r="4" fill="#d9c9ad" opacity=".68"/><circle cx="607" cy="263" r="5" fill="#d9c9ad" opacity=".68"/><circle cx="164" cy="316" r="3" fill="#d9c9ad" opacity=".68"/><circle cx="261" cy="369" r="4" fill="#d9c9ad" opacity=".68"/><circle cx="358" cy="422" r="5" fill="#d9c9ad" opacity=".68"/>
-<ellipse cx="350" cy="832" rx="150" ry="25" fill="#060914" opacity=".55"/>
-<!-- boots and tailored trousers -->
-<path d="M260 570 Q255 670 220 790 L300 806 L355 642 L384 805 L488 799 L437 580Z" fill="#111a2b" stroke="#29384d" stroke-width="8"/>
-<path d="M267 631 L303 658 L278 683 M423 625 L395 655 L430 682 M249 724 L291 741 M411 733 L462 717" fill="none" stroke="#65758a" stroke-width="6" opacity=".7"/>
-<path d="M215 782 L190 840 Q238 862 315 845 L306 802Z M386 800 L390 845 Q443 867 510 840 L484 785Z" fill="#101522" stroke="#d9c9ad" stroke-width="7"/>
-<path d="M197 825 Q252 842 304 824 M399 827 Q457 844 502 825" fill="none" stroke="#b9c9d6" stroke-width="4" opacity=".72"/>
-<!-- torso uniform with layers -->
-<path d="M236 352 Q350 314 464 352 L505 601 Q350 680 195 601Z" fill="url(#cloth)" stroke="#090f1d" stroke-width="12"/>
-<path d="M238 370 L310 426 L350 618 L390 426 L462 370" fill="none" stroke="#d9c9ad" stroke-width="8" opacity=".8"/>
-<path d="M314 369 L350 430 L386 369 L374 590 L350 621 L326 590Z" fill="#e1e4e6" opacity=".92"/>
-<path d="M241 414 Q275 440 298 492 M459 414 Q425 440 402 492 M235 535 Q260 550 281 568 M465 535 Q440 550 419 568" stroke="#8491a4" stroke-width="5" fill="none" opacity=".68"/>
-<path d="M267 588 Q350 616 433 588" stroke="#d9c9ad" stroke-width="11" fill="none"/>
-<!-- arms: asymmetrical anime-fighter guard -->
-<path d="M247 370 Q185 390 163 472 L115 538 Q112 581 160 584 L224 520 Q285 458 296 424Z" fill="url(#cloth)" stroke="#111727" stroke-width="10"/>
-<path d="M450 370 Q508 385 532 458 L586 508 Q610 546 570 573 L510 542 Q449 490 410 422Z" fill="url(#cloth)" stroke="#111727" stroke-width="10"/>
-<path d="M115 535 Q105 574 153 600 L191 572 Q204 541 177 520Z M568 522 Q610 542 594 583 L552 601 Q523 573 542 545Z" fill="url(#skin)" stroke="#402e35" stroke-width="7"/>
-<path d="M137 552 L179 574 M554 560 L580 548" stroke="#f3d0b8" stroke-width="5" opacity=".65"/>
-<!-- neck, jaw and ears -->
-<path d="M315 294 L315 374 Q350 409 385 374 L385 294Z" fill="url(#skin)" stroke="#865a58" stroke-width="6"/>
-<ellipse cx="245" cy="230" rx="22" ry="36" fill="url(#skin)"/><ellipse cx="455" cy="230" rx="22" ry="36" fill="url(#skin)"/>
-<path d="M250 176 Q350 90 450 176 L455 270 Q438 365 350 386 Q262 365 245 270Z" fill="url(#skin)" stroke="#3b2933" stroke-width="8"/>
-<!-- face details -->
-<path d="M282 237 Q308 219 334 236 M366 236 Q393 218 418 237" fill="none" stroke="#342534" stroke-width="10" stroke-linecap="round"/>
-<path d="M287 257 Q310 246 330 258 M370 258 Q393 246 413 257" fill="none" stroke="#1b2031" stroke-width="8" stroke-linecap="round"/>
-<path d="M350 258 L338 302 L358 307" fill="none" stroke="#a16b68" stroke-width="6" stroke-linecap="round"/>
-<path d="M320 337 Q350 350 380 336" fill="none" stroke="#7c424c" stroke-width="7" stroke-linecap="round"/>
-<!-- hair mass and shine -->
-<path d="" fill="url(#hair)" stroke="#111521" stroke-width="12" stroke-linejoin="round"/>
-<path d="M270 173 Q300 114 349 130 M365 135 Q405 114 438 164" fill="none" stroke="#ffffff" stroke-width="8" opacity=".23"/>
-
-<!-- fabric fasteners and details -->
-<g fill="#d9c9ad"><circle cx="350" cy="470" r="8"/><circle cx="350" cy="516" r="7"/><circle cx="350" cy="560" r="6"/></g>
-<path d="M224 602 Q350 648 476 602" stroke="#070d1a" stroke-width="8" fill="none"/>
-<g stroke="#d7dfeb" stroke-width="3" opacity=".7"><path d="M237 465 L274 485 M463 465 L426 485 M255 556 L296 572 M445 556 L404 572"/></g>
-
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="900" viewBox="0 0 700 900"><defs><linearGradient id="fur" x2="1" y2="1"><stop stop-color="#343741"/><stop offset="1" stop-color="#111620"/></linearGradient><radialGradient id="a"><stop stop-color="#c5d6c6" stop-opacity=".42"/><stop offset="1" stop-color="#c5d6c6" stop-opacity="0"/></radialGradient></defs><ellipse cx="350" cy="425" rx="310" ry="410" fill="url(#a)"/><ellipse cx="350" cy="832" rx="170" ry="25" fill="#060914" opacity=".55"/>
+<!-- legs and paws --><path d="M250 565 Q210 660 220 790 L315 810 L350 660 L390 810 L485 790 Q490 660 450 565Z" fill="url(#fur)" stroke="#101520" stroke-width="12"/><path d="M215 780 Q180 825 195 850 Q245 884 315 850 L315 808Z M390 808 L390 850 Q460 884 515 850 Q530 823 485 780Z" fill="#151a23" stroke="#78818d" stroke-width="7"/><path d="M240 822 L285 835 M420 835 L470 822" stroke="#9098a1" stroke-width="5"/>
+<!-- bulky torso --><path d="M210 350 Q350 290 490 350 L535 600 Q350 690 165 600Z" fill="url(#fur)" stroke="#111722" stroke-width="14"/><path d="M255 420 Q350 380 445 420 L470 585 Q350 650 230 585Z" fill="#eee9dc" stroke="#777f8a" stroke-width="7"/><path d="M280 442 Q350 418 420 442" stroke="#ffffff" stroke-width="7" fill="none" opacity=".6"/>
+<!-- huge arms and fists --><path d="M222 378 Q140 370 110 470 L72 575 Q85 640 158 632 L220 535 L285 455Z" fill="url(#fur)" stroke="#0d131d" stroke-width="12"/><path d="M478 378 Q560 370 590 470 L628 575 Q615 640 542 632 L480 535 L415 455Z" fill="url(#fur)" stroke="#0d131d" stroke-width="12"/><path d="M72 565 Q45 610 92 655 Q142 680 181 630 L167 577Z M628 565 Q655 610 608 655 Q558 680 519 630 L533 577Z" fill="#181d27" stroke="#7d8792" stroke-width="7"/>
+<!-- wrist rings --><path d="M95 558 L165 537 L188 575 L111 607Z M535 575 L558 537 L630 558 L615 607Z" fill="#4a7191" stroke="#c7d7e5" stroke-width="6"/><circle cx="142" cy="571" r="13" fill="#e9e9e4"/><circle cx="578" cy="571" r="13" fill="#e9e9e4"/>
+<!-- panda head --><path d="M226 200 Q215 80 350 83 Q485 80 474 200 L470 300 Q430 378 350 384 Q270 378 230 300Z" fill="#ecebe4" stroke="#252934" stroke-width="12"/><circle cx="248" cy="129" r="52" fill="#1e222b"/><circle cx="452" cy="129" r="52" fill="#1e222b"/><ellipse cx="294" cy="225" rx="43" ry="58" fill="#222630" transform="rotate(18 294 225)"/><ellipse cx="406" cy="225" rx="43" ry="58" fill="#222630" transform="rotate(-18 406 225)"/><ellipse cx="350" cy="276" rx="72" ry="53" fill="#f3f0e9"/><ellipse cx="350" cy="257" rx="22" ry="16" fill="#161922"/><path d="M326 296 Q350 318 374 296" stroke="#20252d" stroke-width="8" fill="none" stroke-linecap="round"/>
+<!-- ear highlights and battle fur detail --><path d="M222 132 Q246 89 276 122 M424 122 Q454 89 478 132" fill="none" stroke="#78818d" stroke-width="7"/><path d="M235 390 Q350 420 465 390" stroke="#8b939c" stroke-width="5" fill="none" opacity=".6"/></svg>
