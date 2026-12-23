@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#170b20"/><stop offset=".48" stop-color="#581e36"/><stop offset="1" stop-color="#170f20"/></linearGradient><radialGradient id="moon"><stop stop-color="#ff6c62"/><stop offset=".65" stop-color="#aa263d"/><stop offset="1" stop-color="#5a162d" stop-opacity="0"/></radialGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#4e3440"/><stop offset="1" stop-color="#17121e"/></linearGradient></defs>
+<rect width="1280" height="720" fill="url(#sky)"/><circle cx="950" cy="175" r="210" fill="url(#moon)"/><circle cx="950" cy="175" r="112" fill="#c74351" opacity=".5"/>
+<!-- distant cliffs -->
+<path d="M0 390L95 260 170 360 255 220 355 380 465 260 570 370 675 230 790 390 900 250 1020 375 1120 240 1280 375V620H0Z" fill="#211626"/>
+<!-- temple roof levels -->
+<g fill="#261523" stroke="#9a354a" stroke-width="8"><path d="M110 340L320 190L540 340L505 365L320 230L145 365Z"/><path d="M45 450L320 270L595 450L560 475L320 315L85 475Z"/><path d="M710 365L940 190L1190 365L1155 390L940 230L745 390Z"/></g>
+<g fill="#4a1f2c" stroke="#c34a56" stroke-width="7"><rect x="155" y="350" width="34" height="230"/><rect x="445" y="350" width="34" height="230"/><rect x="790" y="365" width="34" height="215"/><rect x="1090" y="365" width="34" height="215"/></g>
+<g fill="#f17c67" opacity=".88"><rect x="240" y="390" width="55" height="85"/><rect x="350" y="390" width="55" height="85"/><rect x="880" y="405" width="55" height="85"/><rect x="980" y="405" width="55" height="85"/></g>
+<!-- torii -->
+<g stroke="#b73548" stroke-width="24" fill="none"><path d="M585 550V250M700 550V250"/><path d="M548 260H736M565 220H719"/></g>
+<path d="M535 252Q640 220 750 252" fill="none" stroke="#ff6d68" stroke-width="8"/>
+<!-- banners -->
+<path d="M610 292V485Q646 470 680 485V292" fill="#4c1a31" stroke="#cb4a5a" stroke-width="5"/><path d="M642 330L661 365L642 405L623 365Z" fill="#e8a0a0"/><circle cx="642" cy="365" r="9" fill="#441729"/>
+<!-- flames -->
+<g fill="#fa664f"><path d="M80 570Q40 505 90 470Q78 530 125 535Q140 575 80 570Z"/><path d="M1160 570Q1120 505 1170 470Q1158 530 1205 535Q1220 575 1160 570Z"/><path d="M620 600Q590 535 640 505Q628 565 675 570Q690 610 620 600Z"/></g>
+<!-- stone arena floor -->
+<path d="M0 560H1280V720H0Z" fill="url(#floor)"/><path d="M0 585H1280M0 650H1280M0 700H1280M200 560L120 720M425 560L385 720M640 560V720M850 560L900 720M1080 560L1150 720" stroke="#8c5260" stroke-width="4" opacity=".65"/>
+<g fill="#e34d56" opacity=".7"><circle cx="170" cy="612" r="5"/><circle cx="410" cy="680" r="4"/><circle cx="810" cy="626" r="6"/><circle cx="1040" cy="682" r="5"/></g>
+</svg>
