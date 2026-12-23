@@ -1,69 +1,55 @@
 extends Node2D
 
-const FighterScene = preload("res://scripts/fighter.gd")
 const FLOOR_Y := 570.0
+const FIGHTERS := [
+    {"name":"ЮДЗИ ИТАДОРИ","rank":"GRADE 1","style":"БЛИЖНИЙ БОЙ","hp":100,"power":82,"speed":88,"portrait":"res://assets/portraits/yuji.svg","color":Color("#ef526b")},
+    {"name":"МЭГУМИ ФУШИГУРО","rank":"GRADE 2","style":"ТЕХНИКА ТЕНЕЙ","hp":92,"power":78,"speed":84,"portrait":"res://assets/portraits/megumi.svg","color":Color("#5a9cbb")},
+    {"name":"САТОРУ ГОДЗЁ","rank":"SPECIAL GRADE","style":"БЕЗГРАНИЧНОСТЬ","hp":95,"power":98,"speed":92,"portrait":"res://assets/portraits/gojo.svg","color":Color("#78c9f0")},
+    {"name":"НОБАРА КУГИСАКИ","rank":"GRADE 3","style":"РЕЗОНАНС","hp":88,"power":86,"speed":80,"portrait":"res://assets/portraits/nobara.svg","color":Color("#d99b50")}
+]
 
 var player: Fighter
 var enemy: Fighter
 var elapsed := 0.0
-var enemy_think := 0.0
 var enemy_attack_timer := 0.0
 var round_over := false
 var result_text := ""
 var screen_flash := 0.0
 var touch_move := 0.0
 var touch_buttons := {}
-var ui_font: Font
+var ui_root: Control
+var selected_index := 0
+var current_screen := "hub"
+var match_label: Label
 
 func _ready() -> void:
     _configure_input()
-    player = Fighter.new()
-    player.fighter_name = "Yuji"
-    player.is_player = true
-    player.position = Vector2(360, FLOOR_Y)
-    add_child(player)
-
-    enemy = Fighter.new()
-    enemy.fighter_name = "Cursed Spirit"
-    enemy.max_health = 85.0
-    enemy.move_speed = 245.0
-    enemy.attack_damage = 7.0
-    enemy.position = Vector2(900, FLOOR_Y)
-    add_child(enemy)
-
-    player.defeated.connect(_on_player_defeated)
-    enemy.defeated.connect(_on_enemy_defeated)
-    player.health_changed.connect(_on_health_changed)
-    enemy.health_changed.connect(_on_health_changed)
-    _setup_touch_controls()
+    randomize()
+    _build_ui()
+    queue_redraw()
 
 func _physics_process(delta: float) -> void:
     elapsed += delta
     screen_flash = maxf(0.0, screen_flash - delta)
-    if round_over:
-        queue_redraw()
+    if current_screen != "battle" or round_over or not is_instance_valid(player) or not is_instance_valid(enemy):
         return
-
     var axis := Input.get_axis("move_left", "move_right")
     if absf(touch_move) > 0.01:
         axis = touch_move
     player.move_axis(axis)
-
     if Input.is_action_just_pressed("jump"):
         player.jump()
     if Input.is_action_just_pressed("attack"):
         _player_attack()
     if Input.is_action_just_pressed("dash"):
         player.dash()
-
     _update_enemy(delta)
     queue_redraw()
 
 func _update_enemy(delta: float) -> void:
-    enemy_think -= delta
     enemy_attack_timer -= delta
     var distance := player.position.x - enemy.position.x
-    if absf(distance) > 105.0:
+    if absf(distance) > 112.0:
         enemy.move_axis(signf(distance) * 0.72)
     else:
         enemy.move_axis(0.0)
@@ -71,31 +57,28 @@ func _update_enemy(delta: float) -> void:
             enemy_attack_timer = randf_range(1.0, 1.7)
             if enemy.attack():
                 await get_tree().create_timer(0.12).timeout
-                if is_instance_valid(player) and is_instance_valid(enemy) and not round_over:
-                    if absf(player.position.x - enemy.position.x) < 145.0:
-                        player.take_hit(enemy.attack_damage, 260.0, enemy.position.x)
-
-    if enemy.position.x < player.position.x:
-        enemy.facing = 1.0
-    else:
-        enemy.facing = -1.0
+                if is_instance_valid(player) and is_instance_valid(enemy) and current_screen == "battle" and not round_over and absf(player.position.x - enemy.position.x) < 150.0:
+                    player.take_hit(enemy.attack_damage, 260.0, enemy.position.x)
+    enemy.facing = 1.0 if player.position.x > enemy.position.x else -1.0
 
 func _player_attack() -> void:
-    if player.attack():
-        await get_tree().create_timer(0.12).timeout
-        if is_instance_valid(enemy) and is_instance_valid(player) and not round_over:
-            if absf(player.position.x - enemy.position.x) < 150.0:
-                var damage := 9.0 + float(player.combo_count) * 2.0
-                enemy.take_hit(damage, 320.0 + player.combo_count * 30.0, player.position.x)
-                screen_flash = 0.08
+    if not is_instance_valid(player) or not player.attack():
+        return
+    await get_tree().create_timer(0.12).timeout
+    if is_instance_valid(enemy) and is_instance_valid(player) and current_screen == "battle" and not round_over and absf(player.position.x - enemy.position.x) < 155.0:
+        var damage := 9.0 + float(player.combo_count) * 2.0
+        enemy.take_hit(damage, 320.0 + player.combo_count * 30.0, player.position.x)
+        screen_flash = 0.08
 
 func _on_player_defeated() -> void:
     round_over = true
     result_text = "ПОРАЖЕНИЕ"
+    _show_battle_result()
 
 func _on_enemy_defeated() -> void:
     round_over = true
     result_text = "ПОБЕДА"
+    _show_battle_result()
 
 func _on_health_changed(_current: float, _maximum: float) -> void:
     queue_redraw()
@@ -116,6 +99,289 @@ func _add_key_action(action_name: String, key_one: Key, key_two: Key) -> void:
         if not InputMap.action_has_event(action_name, event):
             InputMap.action_add_event(action_name, event)
 
+func _build_ui() -> void:
+    var layer := CanvasLayer.new()
+    layer.layer = 5
+    add_child(layer)
+    ui_root = Control.new()
+    ui_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    ui_root.mouse_filter = Control.MOUSE_FILTER_PASS
+    layer.add_child(ui_root)
+    _show_hub()
+
+func _clear_ui() -> void:
+    for child in ui_root.get_children():
+        child.queue_free()
+    touch_buttons.clear()
+
+func _style_panel(panel: PanelContainer, fill: Color = Color("#17192e"), border: Color = Color("#51456e")) -> void:
+    var style := StyleBoxFlat.new()
+    style.bg_color = fill
+    style.border_color = border
+    style.set_border_width_all(2)
+    style.set_corner_radius_all(18)
+    style.content_margin_left = 18
+    style.content_margin_right = 18
+    style.content_margin_top = 16
+    style.content_margin_bottom = 16
+    panel.add_theme_stylebox_override("panel", style)
+
+func _make_label(value: String, size: int, color: Color = Color("#f5f0ff")) -> Label:
+    var label := Label.new()
+    label.text = value
+    label.add_theme_font_size_override("font_size", size)
+    label.add_theme_color_override("font_color", color)
+    label.add_theme_color_override("font_shadow_color", Color("#090b17"))
+    label.add_theme_constant_override("shadow_offset_x", 1)
+    label.add_theme_constant_override("shadow_offset_y", 2)
+    return label
+
+func _make_button(value: String, callback: Callable, accent: Color = Color("#9b62d5"), min_size: Vector2 = Vector2(220, 58)) -> Button:
+    var button := Button.new()
+    button.text = value
+    button.custom_minimum_size = min_size
+    button.add_theme_font_size_override("font_size", 19)
+    button.add_theme_color_override("font_color", Color.WHITE)
+    button.add_theme_color_override("font_hover_color", Color.WHITE)
+    button.add_theme_color_override("font_pressed_color", Color("#fff1c8"))
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = accent
+    normal.set_corner_radius_all(13)
+    normal.content_margin_left = 16
+    normal.content_margin_right = 16
+    normal.content_margin_top = 9
+    normal.content_margin_bottom = 9
+    var hover := normal.duplicate()
+    hover.bg_color = accent.lightened(0.16)
+    var pressed := normal.duplicate()
+    pressed.bg_color = accent.darkened(0.18)
+    button.add_theme_stylebox_override("normal", normal)
+    button.add_theme_stylebox_override("hover", hover)
+    button.add_theme_stylebox_override("pressed", pressed)
+    button.add_theme_stylebox_override("focus", normal)
+    button.pressed.connect(callback)
+    return button
+
+func _make_page(title: String, subtitle: String) -> VBoxContainer:
+    _clear_ui()
+    var margin := MarginContainer.new()
+    margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    margin.add_theme_constant_override("margin_left", 42)
+    margin.add_theme_constant_override("margin_right", 42)
+    margin.add_theme_constant_override("margin_top", 28)
+    margin.add_theme_constant_override("margin_bottom", 28)
+    ui_root.add_child(margin)
+    var outer := VBoxContainer.new()
+    outer.add_theme_constant_override("separation", 18)
+    margin.add_child(outer)
+    var header := HBoxContainer.new()
+    header.add_child(_make_label("JUJUTSU  /  STICKMAN BATTLES", 19, Color("#d5a9ff")))
+    header.add_spacer(false)
+    header.add_child(_make_button("В ХАБ", _show_hub, Color("#343650"), Vector2(130, 44)))
+    outer.add_child(header)
+    outer.add_child(_make_label(title, 42))
+    outer.add_child(_make_label(subtitle, 17, Color("#aaa8c5")))
+    return outer
+
+func _show_hub() -> void:
+    current_screen = "hub"
+    _remove_fighters()
+    var outer := _make_page("ТВОЯ ПРОКЛЯТАЯ ЭРА", "Собери команду. Выбери технику. Докажи, кто сильнейший.")
+    var body := HBoxContainer.new()
+    body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    body.add_theme_constant_override("separation", 22)
+    outer.add_child(body)
+
+    var profile := PanelContainer.new()
+    profile.custom_minimum_size = Vector2(285, 0)
+    _style_panel(profile, Color("#1b1b34"), Color("#70568f"))
+    body.add_child(profile)
+    var pbox := VBoxContainer.new()
+    pbox.add_theme_constant_override("separation", 12)
+    profile.add_child(pbox)
+    var logo := TextureRect.new()
+    logo.texture = load("res://assets/icon.svg")
+    logo.custom_minimum_size = Vector2(130, 130)
+    logo.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+    logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    pbox.add_child(logo)
+    pbox.add_child(_make_label("ИГРОК", 15, Color("#a9a4c7")))
+    pbox.add_child(_make_label("ПРОКЛЯТЫЙ НОВИЧОК", 21))
+    pbox.add_child(_make_label("РАНГ  F", 24, Color("#e6bf73")))
+    pbox.add_child(_make_label("Уровень 01   •   0 побед", 15, Color("#aaa8c5")))
+    pbox.add_spacer(false)
+    pbox.add_child(_make_label("ПРОГРЕСС", 14, Color("#a9a4c7")))
+    var xp := ProgressBar.new()
+    xp.value = 12
+    xp.custom_minimum_size.y = 14
+    pbox.add_child(xp)
+
+    var right := VBoxContainer.new()
+    right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    right.add_theme_constant_override("separation", 16)
+    body.add_child(right)
+    var hero := PanelContainer.new()
+    hero.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    _style_panel(hero, Color("#201b39"), Color("#a35caa"))
+    right.add_child(hero)
+    var hero_box := VBoxContainer.new()
+    hero_box.add_theme_constant_override("separation", 14)
+    hero.add_child(hero_box)
+    hero_box.add_child(_make_label("СЕЗОН 01  /  НАЧАЛО ПРОБУЖДЕНИЯ", 15, Color("#f0bd83")))
+    hero_box.add_child(_make_label("ВСТУПИ В БИТВУ", 36))
+    hero_box.add_child(_make_label("Выбери мага дзюдзюцу и выйди на арену.\nКаждый боец обладает своими параметрами и стилем.", 18, Color("#c3bdd7")))
+    var preview := TextureRect.new()
+    preview.texture = load(FIGHTERS[selected_index].portrait)
+    preview.custom_minimum_size = Vector2(160, 190)
+    preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+    hero_box.add_child(preview)
+    hero_box.add_child(_make_button("ВЫБРАТЬ ПЕРСОНАЖА", _show_select, Color("#8c55c6"), Vector2(300, 62)))
+    hero_box.add_child(_make_button("БЫСТРЫЙ БОЙ", _start_battle, Color("#bd536b"), Vector2(300, 54)))
+    var footer := HBoxContainer.new()
+    footer.add_child(_make_label("ХАБ", 15, Color("#e7bd77")))
+    footer.add_spacer(false)
+    footer.add_child(_make_label("БОЙ  •  ПЕРСОНАЖИ  •  ПРОГРЕСС", 14, Color("#8886a6")))
+    right.add_child(footer)
+
+func _show_select() -> void:
+    current_screen = "select"
+    var outer := _make_page("ВЫБЕРИ СВОЕГО БОЙЦА", "У каждого мага своя сила, скорость и проклятая техника.")
+    var cards := HBoxContainer.new()
+    cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    cards.add_theme_constant_override("separation", 16)
+    outer.add_child(cards)
+    for i in range(FIGHTERS.size()):
+        var data: Dictionary = FIGHTERS[i]
+        var card := PanelContainer.new()
+        card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+        _style_panel(card, Color("#1b1c34") if i != selected_index else Color("#2a2142"), data.color if i == selected_index else Color("#45435f"))
+        cards.add_child(card)
+        var column := VBoxContainer.new()
+        column.add_theme_constant_override("separation", 8)
+        card.add_child(column)
+        var portrait := TextureRect.new()
+        portrait.texture = load(data.portrait)
+        portrait.custom_minimum_size = Vector2(0, 240)
+        portrait.size_flags_vertical = Control.SIZE_EXPAND_FILL
+        portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+        column.add_child(portrait)
+        column.add_child(_make_label(data.name, 18))
+        column.add_child(_make_label(data.rank, 13, data.color))
+        column.add_child(_make_label(data.style, 13, Color("#bcb7d1")))
+        _add_stat(column, "ЗДОРОВЬЕ", data.hp, data.color)
+        _add_stat(column, "УРОН", data.power, data.color)
+        _add_stat(column, "СКОРОСТЬ", data.speed, data.color)
+        var choose_text := "ВЫБРАН" if i == selected_index else "ВЫБРАТЬ"
+        column.add_child(_make_button(choose_text, _select_fighter.bind(i), data.color, Vector2(0, 48)))
+    var bottom := HBoxContainer.new()
+    bottom.add_spacer(false)
+    bottom.add_child(_make_button("В БОЙ", _start_battle, Color("#bd536b"), Vector2(210, 58)))
+    outer.add_child(bottom)
+
+func _add_stat(parent: VBoxContainer, title: String, value: int, tint: Color) -> void:
+    var line := HBoxContainer.new()
+    line.add_child(_make_label(title, 11, Color("#aaa8c5")))
+    line.add_spacer(false)
+    line.add_child(_make_label(str(value), 13, tint))
+    parent.add_child(line)
+    var bar := ProgressBar.new()
+    bar.value = value
+    bar.custom_minimum_size.y = 7
+    parent.add_child(bar)
+
+func _select_fighter(index: int) -> void:
+    selected_index = index
+    _show_select()
+
+func _start_battle() -> void:
+    current_screen = "battle"
+    round_over = false
+    result_text = ""
+    touch_move = 0.0
+    _clear_ui()
+    _create_fighters()
+    _build_battle_hud()
+    queue_redraw()
+
+func _create_fighters() -> void:
+    _remove_fighters()
+    var data: Dictionary = FIGHTERS[selected_index]
+    player = Fighter.new()
+    player.fighter_name = data.name
+    player.appearance_id = selected_index
+    player.max_health = float(data.hp)
+    player.attack_damage = float(data.power) * 0.12
+    player.is_player = true
+    player.position = Vector2(360, FLOOR_Y)
+    add_child(player)
+    var enemy_index := (selected_index + randi_range(1, FIGHTERS.size() - 1)) % FIGHTERS.size()
+    var foe: Dictionary = FIGHTERS[enemy_index]
+    enemy = Fighter.new()
+    enemy.fighter_name = foe.name
+    enemy.appearance_id = enemy_index
+    enemy.max_health = float(foe.hp)
+    enemy.move_speed = 245.0 + float(foe.speed)
+    enemy.attack_damage = 7.0 + float(foe.power) * 0.025
+    enemy.position = Vector2(900, FLOOR_Y)
+    add_child(enemy)
+    player.defeated.connect(_on_player_defeated)
+    enemy.defeated.connect(_on_enemy_defeated)
+    player.health_changed.connect(_on_health_changed)
+    enemy.health_changed.connect(_on_health_changed)
+
+func _remove_fighters() -> void:
+    if is_instance_valid(player):
+        player.queue_free()
+    if is_instance_valid(enemy):
+        enemy.queue_free()
+    player = null
+    enemy = null
+
+func _build_battle_hud() -> void:
+    var top := HBoxContainer.new()
+    top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+    top.offset_left = 24
+    top.offset_right = -24
+    top.offset_top = 12
+    top.offset_bottom = 64
+    ui_root.add_child(top)
+    top.add_child(_make_button("← ВЫХОД", _show_hub, Color("#343650"), Vector2(145, 44)))
+    top.add_spacer(false)
+    top.add_child(_make_label("АРЕНА  /  СЛУЧАЙНЫЙ ПРОТИВНИК", 17, Color("#f0bd83")))
+    top.add_spacer(false)
+    top.add_child(_make_label("КОМБО: J / Z   •   РЫВОК: K / X", 13, Color("#aaa8c5")))
+    var bottom := HBoxContainer.new()
+    bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+    bottom.offset_left = 20
+    bottom.offset_right = -20
+    bottom.offset_top = -86
+    bottom.offset_bottom = -12
+    bottom.add_child(_make_button("◀", func(): touch_move = -1.0, Color("#343650"), Vector2(90, 68)))
+    bottom.add_child(_make_button("▶", func(): touch_move = 1.0, Color("#343650"), Vector2(90, 68)))
+    bottom.add_spacer(false)
+    bottom.add_child(_make_button("ПРЫЖОК", func(): player.jump(), Color("#426b9b"), Vector2(115, 68)))
+    bottom.add_child(_make_button("УДАР", _player_attack, Color("#b74c68"), Vector2(115, 68)))
+    bottom.add_child(_make_button("РЫВОК", func(): player.dash(), Color("#8056bd"), Vector2(115, 68)))
+    ui_root.add_child(bottom)
+
+func _show_battle_result() -> void:
+    var overlay := ColorRect.new()
+    overlay.color = Color(0.025, 0.02, 0.07, 0.78)
+    overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    ui_root.add_child(overlay)
+    var box := VBoxContainer.new()
+    box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    box.position = Vector2(-210, -100)
+    box.custom_minimum_size = Vector2(420, 200)
+    box.add_theme_constant_override("separation", 18)
+    overlay.add_child(box)
+    box.add_child(_make_label(result_text, 48, Color("#f0bd83")))
+    box.add_child(_make_button("ЕЩЁ РАЗ", _start_battle, Color("#9b62d5")))
+    box.add_child(_make_button("В ХАБ", _show_hub, Color("#343650")))
+
 func _stop_left() -> void:
     if touch_move < 0.0:
         touch_move = 0.0
@@ -124,59 +390,30 @@ func _stop_right() -> void:
     if touch_move > 0.0:
         touch_move = 0.0
 
-func _setup_touch_controls() -> void:
-    for action in ["left", "right", "jump", "attack", "dash"]:
-        var button := Button.new()
-        button.text = {"left":"◀", "right":"▶", "jump":"ПРЫЖОК", "attack":"УДАР", "dash":"РЫВОК"}[action]
-        button.custom_minimum_size = Vector2(100, 74)
-        button.add_theme_font_size_override("font_size", 22)
-        button.modulate = Color(1, 1, 1, 0.86)
-        add_child(button)
-        touch_buttons[action] = button
-    touch_buttons.left.position = Vector2(30, 610)
-    touch_buttons.right.position = Vector2(140, 610)
-    touch_buttons.jump.position = Vector2(880, 610)
-    touch_buttons.attack.position = Vector2(1000, 610)
-    touch_buttons.dash.position = Vector2(1110, 610)
-    touch_buttons.left.button_down.connect(func(): touch_move = -1.0)
-    touch_buttons.left.button_up.connect(_stop_left)
-    touch_buttons.right.button_down.connect(func(): touch_move = 1.0)
-    touch_buttons.right.button_up.connect(_stop_right)
-    touch_buttons.jump.pressed.connect(func(): player.jump())
-    touch_buttons.attack.pressed.connect(_player_attack)
-    touch_buttons.dash.pressed.connect(func(): player.dash())
-
 func _draw() -> void:
-    var sky := Color("11152b")
-    draw_rect(Rect2(0, 0, 1280, 720), sky)
-    # Temporary Shibuya-inspired night blockout; painted background art comes next.
-    draw_circle(Vector2(1050, 125), 54, Color("d7c6a0"))
-    for i in range(10):
-        var x := float(i) * 145.0 - 20.0
-        var h := 170.0 + float((i * 37) % 180)
-        draw_rect(Rect2(x, FLOOR_Y - h, 105, h), Color("202744"))
+    draw_rect(Rect2(0, 0, 1280, 720), Color("#101326"))
+    for i in range(12):
+        var x := float(i) * 120.0
+        var h := 170.0 + float((i * 43) % 180)
+        draw_rect(Rect2(x, FLOOR_Y - h, 88, h), Color("#1e2541"))
         for wy in range(3):
-            for wx in range(3):
-                draw_rect(Rect2(x + 15 + wx * 28, FLOOR_Y - h + 24 + wy * 34, 10, 14), Color("c58e65", 0.5))
-    draw_rect(Rect2(0, FLOOR_Y, 1280, 150), Color("343344"))
-    draw_rect(Rect2(0, FLOOR_Y, 1280, 8), Color("8c718f"))
+            for wx in range(2):
+                draw_rect(Rect2(x + 15 + wx * 36, FLOOR_Y - h + 22 + wy * 42, 12, 18), Color("#ba8b74", 0.45))
+    draw_circle(Vector2(1050, 125), 54, Color("#d7c6a0", 0.75))
+    draw_rect(Rect2(0, FLOOR_Y, 1280, 150), Color("#343344"))
+    draw_rect(Rect2(0, FLOOR_Y, 1280, 8), Color("#8c718f"))
     for i in range(18):
-        draw_line(Vector2(i * 80, FLOOR_Y + 45), Vector2(i * 80 + 45, FLOOR_Y + 45), Color("575268"), 2)
-
-    _draw_health_bar(Vector2(52, 36), 470, player.health, player.max_health, "ЮДЗИ")
-    _draw_health_bar(Vector2(758, 36), 470, enemy.health, enemy.max_health, "ПРОКЛЯТИЕ")
-    draw_string(ThemeDB.fallback_font, Vector2(640, 45), "VS", HORIZONTAL_ALIGNMENT_CENTER, -1, 28, Color("f3d48b"))
-    draw_string(ThemeDB.fallback_font, Vector2(640, 86), "КОМБО  %d" % player.combo_count, HORIZONTAL_ALIGNMENT_CENTER, -1, 22, Color("d7c5ff"))
-
-    if screen_flash > 0.0:
-        draw_rect(Rect2(0, 0, 1280, 720), Color(1, 1, 1, screen_flash * 1.7))
-    if round_over:
-        draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.68))
-        draw_string(ThemeDB.fallback_font, Vector2(640, 330), result_text, HORIZONTAL_ALIGNMENT_CENTER, -1, 64, Color("ffe19a"))
-        draw_string(ThemeDB.fallback_font, Vector2(640, 390), "Перезапусти сцену, чтобы сыграть ещё раз", HORIZONTAL_ALIGNMENT_CENTER, -1, 24, Color.WHITE)
+        draw_line(Vector2(i * 80, FLOOR_Y + 45), Vector2(i * 80 + 45, FLOOR_Y + 45), Color("#575268"), 2)
+    if current_screen == "battle" and is_instance_valid(player) and is_instance_valid(enemy):
+        _draw_health_bar(Vector2(52, 36), 470, player.health, player.max_health, FIGHTERS[selected_index].name)
+        _draw_health_bar(Vector2(758, 36), 470, enemy.health, enemy.max_health, enemy.fighter_name)
+        draw_string(ThemeDB.fallback_font, Vector2(640, 45), "VS", HORIZONTAL_ALIGNMENT_CENTER, -1, 28, Color("#f3d48b"))
+        draw_string(ThemeDB.fallback_font, Vector2(640, 86), "КОМБО  %d" % player.combo_count, HORIZONTAL_ALIGNMENT_CENTER, -1, 22, Color("#d7c5ff"))
+        if screen_flash > 0.0:
+            draw_rect(Rect2(0, 0, 1280, 720), Color(1, 1, 1, screen_flash * 1.7))
 
 func _draw_health_bar(pos: Vector2, width: float, value: float, maximum: float, label: String) -> void:
     draw_string(ThemeDB.fallback_font, pos + Vector2(0, -8), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
-    draw_rect(Rect2(pos, Vector2(width, 20)), Color("35334b"))
+    draw_rect(Rect2(pos, Vector2(width, 20)), Color("#35334b"))
     var ratio := clampf(value / maximum, 0.0, 1.0)
-    draw_rect(Rect2(pos, Vector2(width * ratio, 20)), Color("d94f68") if ratio < 0.3 else Color("8c69db"))
+    draw_rect(Rect2(pos, Vector2(width * ratio, 20)), Color("#d94f68") if ratio < 0.3 else Color("#8c69db"))
