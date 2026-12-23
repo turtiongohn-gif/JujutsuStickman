@@ -23,6 +23,7 @@ var combo_count := 0
 var combo_timer := 0.0
 var on_floor := true
 var is_player := false
+var appearance_id := 0
 var attack_cooldown := 0.0
 var flash_timer := 0.0
 
@@ -137,23 +138,90 @@ func _clamp_arena() -> void:
     position.x = clampf(position.x, 70.0, 1210.0)
 
 func _draw() -> void:
-    var skin := Color("f0c4a0")
-    var cloth := Color("e65b65") if fighter_name == "Yuji" else Color("4d5c9b")
+    var skin := Color("#f0c4a0")
+    var hair := Color("#f08f91")
+    var coat := Color("#df4963")
+    var trim := Color("#ffd18b")
+    match appearance_id:
+        1:
+            hair = Color("#171a2a")
+            coat = Color("#263b68")
+            trim = Color("#78d8c8")
+        2:
+            hair = Color("#e8f4ff")
+            coat = Color("#17213d")
+            trim = Color("#8ee9ff")
+        3:
+            hair = Color("#b85d45")
+            coat = Color("#b77739")
+            trim = Color("#f4ce79")
+        _:
+            pass
     if flash_timer > 0.0:
-        cloth = Color.WHITE
+        coat = Color.WHITE
+        trim = Color.WHITE
 
-    # Temporary combat silhouette. Production character sprite sheets replace this renderer.
-    var bob := sin(Time.get_ticks_msec() * 0.012) * 3.0 if state == State.IDLE else 0.0
-    var lean := 10.0 if state == State.ATTACK else 0.0
-    draw_circle(Vector2(0, -126 + bob), 25, skin)
-    draw_arc(Vector2(0, -126 + bob), 25, PI, TAU, 24, Color("25253a"), 4)
-    draw_line(Vector2(0, -100 + bob), Vector2(lean, -42), cloth, 19)
-    draw_line(Vector2(lean, -42), Vector2(-13, 0), Color("25253a"), 13)
-    draw_line(Vector2(lean, -42), Vector2(17, 0), Color("25253a"), 13)
-    var arm_end := Vector2(58 * facing, -78) if state == State.ATTACK else Vector2(34 * facing, -65)
-    draw_line(Vector2(0, -91 + bob), arm_end, skin, 12)
-    draw_line(Vector2(0, -91 + bob), Vector2(-27 * facing, -63), skin, 12)
-    if state == State.ATTACK:
-        draw_arc(Vector2(48 * facing, -82), 42, -0.9, 0.9, 18, Color("ffd66e"), 5)
+    var bob := sin(Time.get_ticks_msec() * 0.012) * 2.5 if state == State.IDLE else 0.0
+    var lean := 12.0 if state == State.ATTACK else 0.0
+    var dir := facing
+    # Ground shadow and fast-motion trail.
+    draw_ellipse(Vector2(0, 2), Vector2(38, 8), Color(0.02, 0.02, 0.06, 0.42))
     if state == State.DASH:
-        draw_line(Vector2(-35 * facing, -65), Vector2(-95 * facing, -65), Color(0.55, 0.75, 1.0, 0.65), 8)
+        for i in range(4):
+            draw_line(Vector2(-dir * (35 + i * 18), -58), Vector2(-dir * (75 + i * 20), -58), Color(0.48, 0.78, 1.0, 0.45 - i * 0.08), 7 - i)
+    # Legs, boots and uniform silhouette.
+    draw_line(Vector2(-8 + lean, -48), Vector2(-19, -4), Color("#191a2d"), 17)
+    draw_line(Vector2(10 + lean, -48), Vector2(20, -4), Color("#191a2d"), 17)
+    draw_line(Vector2(-19, -5), Vector2(-31, -3), trim, 11)
+    draw_line(Vector2(20, -5), Vector2(32, -3), trim, 11)
+    # Jacket torso.
+    var torso := PackedVector2Array([Vector2(-24, -105 + bob), Vector2(20, -105 + bob), Vector2(31 + lean, -48), Vector2(0 + lean, -35), Vector2(-31, -48)])
+    draw_colored_polygon(torso, coat)
+    draw_polyline(PackedVector2Array([Vector2(-24, -105 + bob), Vector2(20, -105 + bob), Vector2(31 + lean, -48), Vector2(0 + lean, -35), Vector2(-31, -48), Vector2(-24, -105 + bob)]), trim, 3.0, true)
+    draw_line(Vector2(0, -101 + bob), Vector2(lean, -43), Color("#f6e8df"), 4)
+    draw_line(Vector2(-17, -83 + bob), Vector2(17, -83 + bob), trim, 4)
+    # Arms, cuffs and fists.
+    var shoulder := Vector2(20 + lean, -94 + bob)
+    var fist := Vector2(56 * dir + lean, -76 + bob) if state == State.ATTACK else Vector2(35 * dir, -67 + bob)
+    draw_line(Vector2(-20, -91 + bob), Vector2(-39 * dir, -65 + bob), skin, 15)
+    draw_line(Vector2(-39 * dir, -65 + bob), Vector2(-43 * dir, -60 + bob), trim, 9)
+    draw_line(shoulder, fist, skin, 16)
+    draw_line(Vector2(shoulder.x, shoulder.y + 9), Vector2(fist.x, fist.y + 9), coat, 8)
+    draw_circle(fist, 9, skin)
+    # Neck and face.
+    draw_rect(Rect2(-10, -127 + bob, 20, 25), skin)
+    draw_circle(Vector2(0, -145 + bob), 25, skin)
+    draw_arc(Vector2(0, -145 + bob), 25, PI, TAU, 28, Color("#382438"), 3)
+    # Hair cap and spikes vary by fighter.
+    draw_circle(Vector2(0, -164 + bob), 25, hair)
+    var spikes := PackedVector2Array([Vector2(-25, -151 + bob), Vector2(-37, -179 + bob), Vector2(-20, -171 + bob), Vector2(-12, -195 + bob), Vector2(0, -174 + bob), Vector2(14, -197 + bob), Vector2(18, -173 + bob), Vector2(38, -181 + bob), Vector2(27, -148 + bob)])
+    draw_colored_polygon(spikes, hair)
+    # Face, eyebrows and eyes.
+    draw_line(Vector2(-16, -150 + bob), Vector2(-5, -151 + bob), Color("#2a2030"), 3)
+    draw_line(Vector2(5, -151 + bob), Vector2(16, -150 + bob), Color("#2a2030"), 3)
+    draw_circle(Vector2(-10, -145 + bob), 2.8, Color("#191a2a"))
+    draw_circle(Vector2(10, -145 + bob), 2.8, Color("#191a2a"))
+    draw_line(Vector2(0, -143 + bob), Vector2(-2, -133 + bob), Color("#b87570"), 2)
+    draw_line(Vector2(-5, -128 + bob), Vector2(5, -128 + bob), Color("#843e52"), 2)
+    # Character-specific accents.
+    if appearance_id == 2:
+        draw_line(Vector2(-24, -145 + bob), Vector2(24, -145 + bob), Color("#111a32"), 7)
+        draw_circle(Vector2(-10, -145 + bob), 3, Color("#8cecff"))
+        draw_circle(Vector2(10, -145 + bob), 3, Color("#8cecff"))
+    elif appearance_id == 1:
+        draw_line(Vector2(-27, -118 + bob), Vector2(27, -118 + bob), trim, 4)
+    elif appearance_id == 3:
+        draw_circle(Vector2(-24, -129 + bob), 4, trim)
+        draw_circle(Vector2(24, -129 + bob), 4, trim)
+    if state == State.ATTACK:
+        draw_arc(Vector2(50 * dir, -83), 48, -0.95 if dir > 0 else PI - 0.95, 0.95 if dir > 0 else PI + 0.95, 22, Color("#ffe28b"), 5)
+    if state == State.HIT:
+        draw_line(Vector2(-42, -190), Vector2(-62, -210), Color("#ff8b9b"), 4)
+        draw_line(Vector2(40, -180), Vector2(60, -200), Color("#ff8b9b"), 4)
+
+func draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
+    var points := PackedVector2Array()
+    for i in range(25):
+        var angle := TAU * float(i) / 24.0
+        points.append(center + Vector2(cos(angle) * radius.x, sin(angle) * radius.y))
+    draw_colored_polygon(points, color)
