@@ -24,6 +24,12 @@ Open this folder in Godot 4.x and run `scenes/main.tscn`.
 Android APK builds are handled by `.github/workflows/build-godot-android.yml` on GitHub Actions.
 
 
+## Visual and arena update
+- Twelve full-body fighter portraits are shared by character-selection cards and battle rendering, so the selected art is the same in both places.
+- Four illustrated arena backgrounds: Tokyo school courtyard, Shibuya neon crossing, underground metro platform, and cursed shrine.
+- Arena selection now uses visual thumbnails and descriptions; the active arena is drawn behind combatants with location-tinted ambient particles.
+- Fighter-specific accessories and silhouettes have been added to the full-body art.
+
 ## Combat update
 - Character-specific cursed techniques with individual damage, range, cooldown and visual color.
 - Domain expansion ultimates with arena-wide impact, unique domain titles, screen flash and shake.
