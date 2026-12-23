@@ -30,6 +30,24 @@ var selected_index := 0
 var selected_arena := 0
 var current_screen := "hub"
 var match_label: Label
+var technique_cooldown := 0.0
+var domain_cooldown := 0.0
+var domain_active := 0.0
+var damage_popups: Array[Dictionary] = []
+const TECHNIQUES := [
+ {"name":"ЧЁРНЫЙ ВСПЛЕСК","domain":"НЕОГРАНИЧЕННАЯ ПУСТОТА","damage":22.0,"domain_damage":42.0,"range":205.0,"cooldown":4.0,"color":Color("#ef526b")},
+ {"name":"ТЕНИ: НУЭ","domain":"САД ХИМЕРЫ","damage":19.0,"domain_damage":38.0,"range":330.0,"cooldown":4.5,"color":Color("#5a9cbb")},
+ {"name":"СИНИЙ / КРАСНЫЙ","domain":"НЕОГРАНИЧЕННАЯ ПУСТОТА","damage":30.0,"domain_damage":48.0,"range":390.0,"cooldown":5.5,"color":Color("#78c9f0")},
+ {"name":"СОЛОМЕННЫЙ РЕЗОНАНС","domain":"КОМНАТА КУКЛЫ","damage":24.0,"domain_damage":40.0,"range":360.0,"cooldown":4.5,"color":Color("#d99b50")},
+ {"name":"РИКА: УДАР","domain":"ИСТИННАЯ ВЗАИМНАЯ ЛЮБОВЬ","damage":31.0,"domain_damage":52.0,"range":245.0,"cooldown":5.0,"color":Color("#b9c9e8")},
+ {"name":"НЕБЕСНОЕ ОГРАНИЧЕНИЕ","domain":"АРСЕНАЛ МАКИ","damage":27.0,"domain_damage":44.0,"range":180.0,"cooldown":3.5,"color":Color("#8bc28c")},
+ {"name":"ПРОКЛЯТИЕ РЕЧИ","domain":"КОМАНДА: УМРИ","damage":26.0,"domain_damage":46.0,"range":410.0,"cooldown":5.0,"color":Color("#a8d7c8")},
+ {"name":"ЯДРО ГОРИЛЛЫ","domain":"ТРЕТЬЕ ЯДРО","damage":25.0,"domain_damage":43.0,"range":190.0,"cooldown":4.0,"color":Color("#d6c6a5")},
+ {"name":"РАЗРЕЗ 7:3","domain":"СУДИЛИЩЕ","damage":29.0,"domain_damage":47.0,"range":220.0,"cooldown":4.5,"color":Color("#d5b76d")},
+ {"name":"БУГИ-ВУГИ","domain":"ТАНЕЦ ДУШ","damage":18.0,"domain_damage":39.0,"range":370.0,"cooldown":3.5,"color":Color("#c68d78")},
+ {"name":"РАССЕЧЕНИЕ","domain":"ЗЛОЙ СВЯЩЕННЫЙ ХРАМ","damage":35.0,"domain_damage":58.0,"range":420.0,"cooldown":5.5,"color":Color("#d45c73")},
+ {"name":"ИСКАЖЕНИЕ ДУШИ","domain":"САМОВОПЛОЩЕНИЕ СОВЕРШЕНСТВА","damage":28.0,"domain_damage":50.0,"range":260.0,"cooldown":5.0,"color":Color("#8d91ce")}
+]
 
 func _ready() -> void:
     _configure_input()
@@ -40,6 +58,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
     elapsed += delta
     screen_flash = maxf(0.0, screen_flash - delta)
+    technique_cooldown = maxf(0.0, technique_cooldown - delta)
+    domain_cooldown = maxf(0.0, domain_cooldown - delta)
+    domain_active = maxf(0.0, domain_active - delta)
     if current_screen != "battle" or round_over or not is_instance_valid(player) or not is_instance_valid(enemy):
         return
     var axis := Input.get_axis("move_left", "move_right")
@@ -52,6 +73,10 @@ func _physics_process(delta: float) -> void:
         _player_attack()
     if Input.is_action_just_pressed("dash"):
         player.dash()
+    if Input.is_action_just_pressed("technique"):
+        _use_technique()
+    if Input.is_action_just_pressed("domain"):
+        _use_domain()
     _update_enemy(delta)
     queue_redraw()
 
@@ -75,9 +100,43 @@ func _player_attack() -> void:
         return
     await get_tree().create_timer(0.12).timeout
     if is_instance_valid(enemy) and is_instance_valid(player) and current_screen == "battle" and not round_over and absf(player.position.x - enemy.position.x) < 155.0:
-        var damage := 9.0 + float(player.combo_count) * 2.0
-        enemy.take_hit(damage, 320.0 + player.combo_count * 30.0, player.position.x)
-        screen_flash = 0.08
+        var damage := 5.0 + float(FIGHTERS[selected_index].power) * 0.055 + float(player.combo_count) * 2.5
+        _apply_damage(enemy, damage, 320.0 + player.combo_count * 30.0, player.position.x)
+
+func _apply_damage(target: Fighter, amount: float, knockback: float, source_x: float) -> void:
+    target.take_hit(amount, knockback, source_x)
+    screen_flash = maxf(screen_flash, 0.07 if amount < 20.0 else 0.14)
+    damage_popups.append({"position": target.position + Vector2(0, -235), "time": 0.0, "text": str(roundi(amount)), "color": Color("#ffe28b") if amount >= 25.0 else Color.WHITE})
+    if amount >= 25.0:
+        var tw := create_tween()
+        tw.tween_property(self, "position", Vector2(randf_range(-9, 9), randf_range(-5, 5)), 0.025)
+        tw.tween_property(self, "position", Vector2.ZERO, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _use_technique() -> void:
+    if technique_cooldown > 0.0 or round_over or not is_instance_valid(player) or not is_instance_valid(enemy):
+        return
+    var data: Dictionary = TECHNIQUES[selected_index]
+    technique_cooldown = float(data.cooldown)
+    player.attack()
+    if absf(player.position.x - enemy.position.x) <= float(data.range):
+        await get_tree().create_timer(0.18).timeout
+        if is_instance_valid(enemy) and current_screen == "battle" and not round_over:
+            _apply_damage(enemy, float(data.damage), 500.0, player.position.x)
+
+func _use_domain() -> void:
+    if domain_cooldown > 0.0 or round_over or not is_instance_valid(player) or not is_instance_valid(enemy):
+        return
+    var data: Dictionary = TECHNIQUES[selected_index]
+    domain_cooldown = 28.0
+    domain_active = 2.5
+    screen_flash = 0.22
+    var tw := create_tween()
+    tw.tween_property(self, "position", Vector2(12, -6), 0.05)
+    tw.tween_property(self, "position", Vector2(-12, 6), 0.05)
+    tw.tween_property(self, "position", Vector2.ZERO, 0.12)
+    await get_tree().create_timer(0.72).timeout
+    if is_instance_valid(enemy) and current_screen == "battle" and not round_over:
+        _apply_damage(enemy, float(data.domain_damage), 760.0, player.position.x)
 
 func _on_player_defeated() -> void:
     round_over = true
@@ -98,6 +157,8 @@ func _configure_input() -> void:
     _add_key_action("jump", KEY_SPACE, KEY_W)
     _add_key_action("attack", KEY_J, KEY_Z)
     _add_key_action("dash", KEY_K, KEY_X)
+    _add_key_action("technique", KEY_L, KEY_C)
+    _add_key_action("domain", KEY_U, KEY_V)
 
 func _add_key_action(action_name: String, key_one: Key, key_two: Key) -> void:
     if not InputMap.has_action(action_name):
@@ -423,7 +484,10 @@ func _build_battle_hud() -> void:
     bottom.add_spacer(false)
     bottom.add_child(_make_button("ПРЫЖОК", func(): player.jump(), Color("#426b9b"), Vector2(115, 68)))
     bottom.add_child(_make_button("УДАР", _player_attack, Color("#b74c68"), Vector2(115, 68)))
-    bottom.add_child(_make_button("РЫВОК", func(): player.dash(), Color("#8056bd"), Vector2(115, 68)))
+    bottom.add_child(_make_button("РЫВОК", func(): player.dash(), Color("#8056bd"), Vector2(95, 68)))
+    var tech: Dictionary = TECHNIQUES[selected_index]
+    bottom.add_child(_make_button("ТЕХНИКА: " + tech.name, _use_technique, tech.color, Vector2(175, 68)))
+    bottom.add_child(_make_button("РАСШИРЕНИЕ ТЕРРИТОРИИ", _use_domain, Color("#6c4ca8"), Vector2(190, 68)))
     ui_root.add_child(bottom)
 
 func _show_battle_result() -> void:
@@ -468,6 +532,15 @@ func _draw() -> void:
         _draw_health_bar(Vector2(758, 36), 470, enemy.health, enemy.max_health, enemy.fighter_name)
         draw_string(ThemeDB.fallback_font, Vector2(640, 45), "VS", HORIZONTAL_ALIGNMENT_CENTER, -1, 28, Color("#f3d48b"))
         draw_string(ThemeDB.fallback_font, Vector2(640, 86), "КОМБО  %d" % player.combo_count, HORIZONTAL_ALIGNMENT_CENTER, -1, 22, Color("#d7c5ff"))
+        if domain_active > 0.0:
+            var dc: Color = TECHNIQUES[selected_index].color
+            draw_rect(Rect2(0, 0, 1280, 720), Color(dc.r, dc.g, dc.b, 0.22 + 0.10 * sin(elapsed * 12.0)))
+            draw_arc(Vector2(640, 430), 360.0 + sin(elapsed * 8.0) * 18.0, 0.0, TAU, 96, dc.lightened(0.45), 8.0)
+            draw_string(ThemeDB.fallback_font, Vector2(640, 270), str(TECHNIQUES[selected_index].domain), HORIZONTAL_ALIGNMENT_CENTER, 900, 34, Color.WHITE)
+            draw_string(ThemeDB.fallback_font, Vector2(640, 315), "РАСШИРЕНИЕ ТЕРРИТОРИИ", HORIZONTAL_ALIGNMENT_CENTER, 900, 20, dc.lightened(0.4))
+        for popup in damage_popups:
+            popup.time += 0.0
+            draw_string(ThemeDB.fallback_font, popup.position, popup.text, HORIZONTAL_ALIGNMENT_CENTER, -1, 30, popup.color)
         if screen_flash > 0.0:
             draw_rect(Rect2(0, 0, 1280, 720), Color(1, 1, 1, screen_flash * 1.7))
 
