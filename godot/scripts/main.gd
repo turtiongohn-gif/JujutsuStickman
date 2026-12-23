@@ -560,8 +560,9 @@ func _create_fighters() -> void:
     player.fighter_name = data.name
     player.appearance_id = selected_index
     player.fullbody_texture = load(data.portrait)
-    player.max_health = float(data.hp)
-    player.attack_damage = float(data.power) * 0.12
+    player.max_health = float(data.hp + player_level * 5)
+    player.health = player.max_health
+    player.attack_damage = float(data.power) * 0.12 + float(player_level) * 0.35
     player.is_player = true
     player.position = Vector2(360, FLOOR_Y)
     add_child(player)
