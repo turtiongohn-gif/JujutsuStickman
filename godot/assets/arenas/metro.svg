@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><defs>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#2b3447"/><stop offset="1" stop-color="#101722"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#62616a"/><stop offset="1" stop-color="#191e2c"/></linearGradient><linearGradient id="lamp"><stop stop-color="#c1f0ff"/><stop offset="1" stop-color="#4f819f"/></linearGradient></defs>
+<rect width="1280" height="720" fill="#080d18"/><path d="M0 0H1280V525H0Z" fill="#151d2b"/>
+<!-- tunnel walls and receding ceiling -->
+<path d="M0 0L260 115H1020L1280 0V535H0Z" fill="url(#wall)"/><path d="M0 0L260 115H1020L1280 0" fill="none" stroke="#707d8d" stroke-width="12"/>
+<path d="M0 175H1280M0 300H1280M0 430H1280" stroke="#394a60" stroke-width="8"/>
+<g fill="#d2e8ef" opacity=".9"><path d="M120 45H370L420 72H160Z"/><path d="M520 45H770L800 72H550Z"/><path d="M905 45H1120L1160 70H940Z"/></g>
+<g fill="#273447" stroke="#667b8f" stroke-width="5"><rect x="160" y="100" width="70" height="430"/><rect x="420" y="115" width="62" height="415"/><rect x="800" y="115" width="62" height="415"/><rect x="1060" y="100" width="72" height="430"/></g>
+<g fill="#a2cde0" opacity=".55"><rect x="176" y="125" width="34" height="14"/><rect x="436" y="140" width="32" height="14"/><rect x="816" y="140" width="32" height="14"/><rect x="1080" y="125" width="32" height="14"/></g>
+<!-- station board -->
+<rect x="385" y="190" width="510" height="64" rx="10" fill="#101a2a" stroke="#56c2e8" stroke-width="4"/><rect x="408" y="207" width="235" height="12" rx="6" fill="#5ee3d6"/><rect x="670" y="207" width="170" height="12" rx="6" fill="#e7a84c"/><g fill="#cfe5f4" font-family="sans-serif" font-size="24"><text x="410" y="242">TOKYO METRO</text><text x="680" y="242">渋谷</text></g>
+<!-- train -->
+<path d="M0 330Q70 275 220 280H970Q1130 280 1280 340V510H0Z" fill="#17283c" stroke="#7f9aac" stroke-width="9"/><path d="M30 360H1250V395H30Z" fill="#49b8d5" opacity=".65"/><g fill="#1e3d56" stroke="#a4bdcd" stroke-width="5"><rect x="85" y="340" width="155" height="125" rx="12"/><rect x="260" y="340" width="155" height="125" rx="12"/><rect x="435" y="340" width="155" height="125" rx="12"/><rect x="610" y="340" width="155" height="125" rx="12"/><rect x="785" y="340" width="155" height="125" rx="12"/><rect x="960" y="340" width="155" height="125" rx="12"/></g>
+<g fill="#b9e8f7" opacity=".8"><rect x="105" y="360" width="115" height="66" rx="8"/><rect x="280" y="360" width="115" height="66" rx="8"/><rect x="455" y="360" width="115" height="66" rx="8"/><rect x="630" y="360" width="115" height="66" rx="8"/><rect x="805" y="360" width="115" height="66" rx="8"/><rect x="980" y="360" width="115" height="66" rx="8"/></g>
+<!-- platform -->
+<path d="M0 525H1280V615H0Z" fill="#69707b"/><path d="M0 530H1280V548H0Z" fill="#c4b38a"/><path d="M0 615L1280 615V720H0Z" fill="url(#floor)"/><path d="M0 661H1280" stroke="#d0c3aa" stroke-width="8"/><path d="M0 696H1280" stroke="#2e3444" stroke-width="6"/>
+<g fill="#d6b77d"><rect x="0" y="560" width="1280" height="16"/><rect x="80" y="560" width="22" height="16"/><rect x="180" y="560" width="22" height="16"/><rect x="280" y="560" width="22" height="16"/><rect x="380" y="560" width="22" height="16"/><rect x="480" y="560" width="22" height="16"/><rect x="580" y="560" width="22" height="16"/><rect x="680" y="560" width="22" height="16"/><rect x="780" y="560" width="22" height="16"/><rect x="880" y="560" width="22" height="16"/><rect x="980" y="560" width="22" height="16"/><rect x="1080" y="560" width="22" height="16"/></g>
+</svg>
