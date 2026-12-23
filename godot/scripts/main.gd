@@ -49,6 +49,13 @@ const TECHNIQUES := [
  {"name":"РАССЕЧЕНИЕ","domain":"ЗЛОЙ СВЯЩЕННЫЙ ХРАМ","damage":35.0,"domain_damage":58.0,"range":420.0,"cooldown":5.5,"color":Color("#d45c73")},
  {"name":"ИСКАЖЕНИЕ ДУШИ","domain":"САМОВОПЛОЩЕНИЕ СОВЕРШЕНСТВА","damage":28.0,"domain_damage":50.0,"range":260.0,"cooldown":5.0,"color":Color("#8d91ce")}
 ]
+const ARENAS := [
+ {"name":"ТОКИЙСКАЯ ШКОЛА","desc":"Двор школы магии • сакура и каменные ворота","texture":"res://assets/arenas/tokyo_school.svg","color":Color("#c982aa")},
+ {"name":"СИБУЯ","desc":"Ночной перекрёсток • неон и мокрый асфальт","texture":"res://assets/arenas/shibuya.svg","color":Color("#b34fcb")},
+ {"name":"СТАНЦИЯ МЕТРО","desc":"Подземная платформа • поезд и холодный свет","texture":"res://assets/arenas/metro.svg","color":Color("#5fa8c8")},
+ {"name":"ПРОКЛЯТЫЙ ХРАМ","desc":"Святилище • красная луна и алые ворота","texture":"res://assets/arenas/cursed_shrine.svg","color":Color("#d34f61")}
+]
+
 
 func _ready() -> void:
     _configure_input()
@@ -419,38 +426,40 @@ func _show_select() -> void:
     outer.add_child(bottom)
 func _show_arena_select() -> void:
     current_screen = "arena"
-    var outer := _make_page("ВЫБЕРИ АРЕНУ", "Сначала выбери место битвы. После подтверждения начнётся бой.")
-    var arenas := [
-        {"name":"ТОКИЙСКАЯ ШКОЛА","desc":"Тренировочная площадка","color":Color("#536d91")},
-        {"name":"СИБУЯ","desc":"Ночной город и неон","color":Color("#8c526e")},
-        {"name":"СТАНЦИЯ МЕТРО","desc":"Подземная платформа","color":Color("#77728c")},
-        {"name":"ПРОКЛЯТЫЙ ХРАМ","desc":"Святилище Сукуны","color":Color("#a35c4f")}
-    ]
+    var outer := _make_page("ВЫБЕРИ АРЕНУ", "Четыре разные локации • каждая со своим светом, архитектурой и атмосферой.")
     var grid := GridContainer.new()
-    grid.columns = 2
+    grid.columns = 2 if get_viewport_rect().size.x < 900.0 else 2
     grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
     grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    grid.add_theme_constant_override("h_separation", 18)
-    grid.add_theme_constant_override("v_separation", 14)
+    grid.add_theme_constant_override("h_separation", 14)
+    grid.add_theme_constant_override("v_separation", 12)
     outer.add_child(grid)
-    for i in range(arenas.size()):
-        var arena: Dictionary = arenas[i]
+    for i in range(ARENAS.size()):
+        var arena: Dictionary = ARENAS[i]
         var panel := PanelContainer.new()
-        panel.custom_minimum_size = Vector2(0, 150)
-        _style_panel(panel, Color("#2a2142") if i == selected_arena else Color("#1b1c34"), arena.color)
+        panel.custom_minimum_size = Vector2(0, 174)
+        panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        _style_panel(panel, Color("#29203f") if i == selected_arena else Color("#17192e"), arena.color)
         grid.add_child(panel)
         var col := VBoxContainer.new()
+        col.add_theme_constant_override("separation", 4)
         panel.add_child(col)
-        col.add_child(_make_label(arena.name, 22))
-        col.add_child(_make_label(arena.desc, 14, Color("#c3bdd7")))
-        col.add_spacer(false)
-        col.add_child(_make_button("✓ ВЫБРАНА" if i == selected_arena else "ВЫБРАТЬ", _select_arena.bind(i), arena.color, Vector2(0, 42)))
+        var preview := TextureRect.new()
+        preview.texture = load(arena.texture)
+        preview.custom_minimum_size = Vector2(0, 100)
+        preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+        col.add_child(preview)
+        col.add_child(_make_label(arena.name, 16))
+        col.add_child(_make_label(arena.desc, 10, Color("#c3bdd7")))
+        var action := "✓ ВЫБРАНА" if i == selected_arena else "ВЫБРАТЬ"
+        col.add_child(_make_button(action, _select_arena.bind(i), arena.color, Vector2(0, 38)))
     var bottom := HBoxContainer.new()
-    bottom.add_child(_make_button("← К ПЕРСОНАЖАМ", _show_select, Color("#343650"), Vector2(220, 54)))
+    bottom.add_child(_make_button("← К ПЕРСОНАЖАМ", _show_select, Color("#343650"), Vector2(190, 50)))
     bottom.add_spacer(false)
-    bottom.add_child(_make_button("НАЧАТЬ БОЙ", _begin_battle, Color("#bd536b"), Vector2(220, 54)))
+    bottom.add_child(_make_button("НАЧАТЬ БОЙ", _begin_battle, Color("#bd536b"), Vector2(190, 50)))
     outer.add_child(bottom)
-
 func _select_arena(index: int) -> void:
     selected_arena = index
     _show_arena_select()
@@ -489,6 +498,7 @@ func _create_fighters() -> void:
     player = Fighter.new()
     player.fighter_name = data.name
     player.appearance_id = selected_index
+    player.fullbody_texture = load(data.portrait)
     player.max_health = float(data.hp)
     player.attack_damage = float(data.power) * 0.12
     player.is_player = true
@@ -499,6 +509,7 @@ func _create_fighters() -> void:
     enemy = Fighter.new()
     enemy.fighter_name = foe.name
     enemy.appearance_id = enemy_index
+    enemy.fullbody_texture = load(foe.portrait)
     enemy.max_health = float(foe.hp)
     enemy.move_speed = 245.0 + float(foe.speed)
     enemy.attack_damage = 7.0 + float(foe.power) * 0.025
@@ -528,7 +539,7 @@ func _build_battle_hud() -> void:
     ui_root.add_child(top)
     top.add_child(_make_button("←", _show_hub, Color("#343650"), Vector2(54, 42)))
     top.add_spacer(false)
-    top.add_child(_make_label(["ТОКИЙСКАЯ ШКОЛА","СИБУЯ","СТАНЦИЯ МЕТРО","ПРОКЛЯТЫЙ ХРАМ"][selected_arena], 15 if compact else 18, Color("#f0bd83")))
+    top.add_child(_make_label(ARENAS[selected_arena].name, 15 if compact else 18, Color("#f0bd83")))
     top.add_spacer(false)
     top.add_child(_make_label("VS  /  БОЙ" if compact else "СЛУЧАЙНЫЙ ПРОТИВНИК", 12, Color("#aaa8c5")))
     var bottom := VBoxContainer.new()
@@ -590,19 +601,23 @@ func _stop_right() -> void:
         touch_move = 0.0
 
 func _draw() -> void:
-    draw_rect(Rect2(0, 0, 1280, 720), Color("#101326"))
-    for i in range(12):
-        var x := float(i) * 120.0
-        var h := 170.0 + float((i * 43) % 180)
-        draw_rect(Rect2(x, FLOOR_Y - h, 88, h), Color("#1e2541"))
-        for wy in range(3):
-            for wx in range(2):
-                draw_rect(Rect2(x + 15 + wx * 36, FLOOR_Y - h + 22 + wy * 42, 12, 18), Color("#ba8b74", 0.45))
-    draw_circle(Vector2(1050, 125), 54, Color("#d7c6a0", 0.75))
-    draw_rect(Rect2(0, FLOOR_Y, 1280, 150), Color("#343344"))
-    draw_rect(Rect2(0, FLOOR_Y, 1280, 8), Color("#8c718f"))
-    for i in range(18):
-        draw_line(Vector2(i * 80, FLOOR_Y + 45), Vector2(i * 80 + 45, FLOOR_Y + 45), Color("#575268"), 2)
+    if current_screen == "battle":
+        var arena_texture: Texture2D = load(ARENAS[selected_arena].texture)
+        draw_texture_rect(arena_texture, Rect2(0, 0, 1280, 720), false)
+        # Ground shadow keeps fighters anchored to the floor while preserving the map artwork.
+        draw_rect(Rect2(0, FLOOR_Y, 1280, 150), Color(0.035, 0.035, 0.07, 0.58))
+        draw_line(Vector2(0, FLOOR_Y), Vector2(1280, FLOOR_Y), ARENAS[selected_arena].color.lightened(0.18), 4.0)
+        # Light ambient particles are tied to the selected location.
+        for i in range(26):
+            var x := fposmod(float(i * 83) + elapsed * (24.0 + float(selected_arena) * 13.0), 1280.0)
+            var y := fposmod(float(i * 47) + elapsed * (13.0 + float(selected_arena) * 8.0), 550.0)
+            var particle_color: Color = ARENAS[selected_arena].color
+            if selected_arena == 1:
+                draw_line(Vector2(x, y), Vector2(x - 9, y + 22), Color(particle_color.r, particle_color.g, particle_color.b, 0.34), 2.0)
+            else:
+                draw_circle(Vector2(x, y), 2.0 + float(i % 3), Color(particle_color.r, particle_color.g, particle_color.b, 0.38))
+    else:
+        draw_rect(Rect2(0, 0, 1280, 720), Color("#101326"))
     if current_screen == "battle" and is_instance_valid(player) and is_instance_valid(enemy):
         _draw_health_bar(Vector2(52, 36), 470, player.health, player.max_health, FIGHTERS[selected_index].name)
         _draw_health_bar(Vector2(758, 36), 470, enemy.health, enemy.max_health, enemy.fighter_name)
