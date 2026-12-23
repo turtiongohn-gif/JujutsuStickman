@@ -16,6 +16,7 @@ var touch_buttons := {}
 var ui_font: Font
 
 func _ready() -> void:
+    _configure_input()
     player = Fighter.new()
     player.fighter_name = "Yuji"
     player.is_player = true
@@ -99,6 +100,30 @@ func _on_enemy_defeated() -> void:
 func _on_health_changed(_current: float, _maximum: float) -> void:
     queue_redraw()
 
+func _configure_input() -> void:
+    _add_key_action("move_left", KEY_A, KEY_LEFT)
+    _add_key_action("move_right", KEY_D, KEY_RIGHT)
+    _add_key_action("jump", KEY_SPACE, KEY_W)
+    _add_key_action("attack", KEY_J, KEY_Z)
+    _add_key_action("dash", KEY_K, KEY_X)
+
+func _add_key_action(action_name: String, key_one: Key, key_two: Key) -> void:
+    if not InputMap.has_action(action_name):
+        InputMap.add_action(action_name)
+    for keycode in [key_one, key_two]:
+        var event := InputEventKey.new()
+        event.physical_keycode = keycode
+        if not InputMap.action_has_event(action_name, event):
+            InputMap.action_add_event(action_name, event)
+
+func _stop_left() -> void:
+    if touch_move < 0.0:
+        touch_move = 0.0
+
+func _stop_right() -> void:
+    if touch_move > 0.0:
+        touch_move = 0.0
+
 func _setup_touch_controls() -> void:
     for action in ["left", "right", "jump", "attack", "dash"]:
         var button := Button.new()
@@ -114,9 +139,9 @@ func _setup_touch_controls() -> void:
     touch_buttons.attack.position = Vector2(1000, 610)
     touch_buttons.dash.position = Vector2(1110, 610)
     touch_buttons.left.button_down.connect(func(): touch_move = -1.0)
-    touch_buttons.left.button_up.connect(func(): if touch_move < 0.0: touch_move = 0.0)
+    touch_buttons.left.button_up.connect(_stop_left)
     touch_buttons.right.button_down.connect(func(): touch_move = 1.0)
-    touch_buttons.right.button_up.connect(func(): if touch_move > 0.0: touch_move = 0.0)
+    touch_buttons.right.button_up.connect(_stop_right)
     touch_buttons.jump.pressed.connect(func(): player.jump())
     touch_buttons.attack.pressed.connect(_player_attack)
     touch_buttons.dash.pressed.connect(func(): player.dash())
