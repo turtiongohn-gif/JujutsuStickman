@@ -147,8 +147,32 @@ func _draw() -> void:
                 draw_line(Vector2(-facing * (40 + i * 18), -80), Vector2(-facing * (90 + i * 22), -80), Color(0.55, 0.78, 1.0, 0.44 - i * 0.06), 8 - i)
         var tint := Color(1.0, 0.78, 0.78, 1.0) if flash_timer > 0.0 else Color.WHITE
         var draw_size := Vector2(270, 350)
-        var draw_pos := Vector2(-draw_size.x * 0.5, -draw_size.y + bob)
+        var pose_scale := Vector2.ONE
+        var pose_rotation := 0.0
+        var pose_offset := Vector2(0, bob)
+        if state == State.ATTACK:
+            pose_scale = Vector2(1.08, 0.96)
+            pose_offset.x = facing * 13.0
+            pose_rotation = -facing * 0.035
+        elif state == State.HIT:
+            pose_scale = Vector2(0.94, 1.04)
+            pose_rotation = facing * 0.13
+        elif state == State.DASH:
+            pose_scale = Vector2(1.12, 0.93)
+            pose_offset.x = -facing * 8.0
+        elif state == State.JUMP:
+            pose_scale = Vector2(0.96, 1.06)
+            pose_rotation = -facing * 0.025
+        elif state == State.KO:
+            pose_rotation = facing * 0.52
+            pose_offset.x = facing * 10.0
+        var facing_scale := -1.0 if facing < 0.0 else 1.0
+        draw_set_transform(Vector2.ZERO, pose_rotation, Vector2(pose_scale.x * facing_scale, pose_scale.y))
+        var draw_pos := Vector2(-draw_size.x * 0.5, -draw_size.y + pose_offset.y)
+        if state == State.ATTACK:
+            draw_pos.x += facing * 11.0
         draw_texture_rect(fullbody_texture, Rect2(draw_pos, draw_size), false, tint)
+        draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
         if state == State.ATTACK:
             draw_arc(Vector2(42 * facing, -155), 72, -0.95 if facing > 0 else PI - 0.95, 0.95 if facing > 0 else PI + 0.95, 28, Color("#ffe28b"), 6)
         if state == State.HIT:
