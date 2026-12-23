@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="900" viewBox="0 0 700 900">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#18243d"/><stop offset="1" stop-color="#111326"/></linearGradient><linearGradient id="cloth" x2="1" y2="1"><stop stop-color="#18243d"/><stop offset="1" stop-color="#101323"/></linearGradient><radialGradient id="glow"><stop stop-color="#78aaff" stop-opacity=".55"/><stop offset="1" stop-color="#78aaff" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="350" cy="450" rx="300" ry="390" fill="url(#glow)"/>
+<path d="M75 800 Q120 520 230 460 L470 460 Q590 540 625 800Z" fill="url(#bg)" opacity=".55"/>
+<path d="M90 760 Q160 600 245 535 L455 535 Q560 610 610 760" fill="none" stroke="#78aaff" stroke-width="8" opacity=".8"/>
+<path d="M80 180 Q30 340 100 470" fill="none" stroke="#78aaff" stroke-width="5" opacity=".22"/><path d="M160 180 Q120 340 170 470" fill="none" stroke="#78aaff" stroke-width="5" opacity=".22"/><path d="M240 180 Q210 340 240 470" fill="none" stroke="#78aaff" stroke-width="5" opacity=".22"/><path d="M320 180 Q300 340 310 470" fill="none" stroke="#78aaff" stroke-width="5" opacity=".22"/><path d="M400 180 Q390 340 380 470" fill="none" stroke="#78aaff" stroke-width="5" opacity=".22"/><path d="M480 180 Q480 340 450 470" fill="none" stroke="#78aaff" stroke-width="5" opacity=".22"/><path d="M560 180 Q570 340 520 470" fill="none" stroke="#78aaff" stroke-width="5" opacity=".22"/>
+<ellipse cx="350" cy="820" rx="160" ry="28" fill="#060812" opacity=".65"/>
+<path d="M250 620 L210 790 L290 790 L340 665 L390 790 L480 790 L445 610Z" fill="#18243d" stroke="#8deaff" stroke-width="9"/>
+<path d="M210 780 L190 840 L300 840 L292 790 M390 790 L385 840 L500 840 L480 780" fill="#141827" stroke="#8deaff" stroke-width="8"/>
+<path d="M240 470 Q350 420 460 470 L500 650 Q350 720 200 650Z" fill="url(#cloth)" stroke="#8deaff" stroke-width="10"/>
+<path d="M350 475 L320 620 L380 620Z" fill="#8deaff" opacity=".9"/>
+<path d="M235 500 L145 610 L190 650 L280 555 M465 500 L555 610 L510 650 L420 555" fill="#18243d" stroke="#8deaff" stroke-width="12"/>
+<path d="M145 610 L120 680 L175 690 L205 645 M555 610 L580 680 L525 690 L495 645" fill="#f1c9b3" stroke="#8deaff" stroke-width="8"/>
+<rect x="320" y="390" width="60" height="95" rx="22" fill="#f1c9b3"/>
+<ellipse cx="350" cy="310" rx="112" ry="140" fill="#f1c9b3" stroke="#3b2633" stroke-width="8"/>
+<path d="M250 245 Q210 95 330 110 Q470 80 500 245 L455 220 L420 165 L390 230 L350 155 L315 230 L280 180 Z" fill="#eaf5ff" stroke="#101323" stroke-width="12" stroke-linejoin="round"/>
+<path d="M285 300 Q315 285 332 300 M368 300 Q390 285 416 300" fill="none" stroke="#291d2c" stroke-width="10" stroke-linecap="round"/>
+<path d="M300 325 L330 325 M370 325 L400 325" stroke="#211b2a" stroke-width="10" stroke-linecap="round"/>
+<path d="M350 330 L340 365 L360 368 M325 395 Q350 410 378 392" fill="none" stroke="#a75e62" stroke-width="7" stroke-linecap="round"/>
+
+<rect x="245" y="310" width="210" height="36" rx="18" fill="#111a31" stroke="#8deaff" stroke-width="8"/>
+
+
+<path d="M205 520 Q350 590 495 520" fill="none" stroke="#8deaff" stroke-width="9"/>
+<circle cx="350" cy="575" r="13" fill="#78aaff"/>
+<text x="350" y="885" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold" font-size="25" letter-spacing="5">GOJO</text>
+</svg>
