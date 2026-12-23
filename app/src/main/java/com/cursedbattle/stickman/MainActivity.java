@@ -18,11 +18,20 @@ public class MainActivity extends Activity {
         Paint p = new Paint(3);
         Random random = new Random();
         long last = System.currentTimeMillis();
-        float px=.25f, ex=.75f, hp=100, ehp=100, energy=0, attack=0, enemyAttack=0, flash=0;
+        float px=.25f, ex=.75f, hp=100, ehp=100, enemyMax=100, energy=0, attack=0, enemyAttack=0, flash=0, botDamage=9, botSpeed=1;
+        String[] botNames={"Махито","Дзюнпэй","Тодо","Нанами","Мэгуми","Чосо","Дзёго","Сукуна"};
+        String botName="Махито"; int lastBot=-1;
         boolean left=false, right=false;
         int wins=0, stage=1;
         float W=1,H=1;
-        Arena(Context c) { super(c); }
+        Arena(Context c) { super(c); chooseBot(); }
+        void chooseBot() {
+            int n; do { n=random.nextInt(botNames.length); } while(n==lastBot && botNames.length>1);
+            lastBot=n; botName=botNames[n];
+            int tier=random.nextInt(3);
+            enemyMax=75+random.nextInt(36)+tier*18; ehp=enemyMax;
+            botDamage=6+tier*3+random.nextInt(4); botSpeed=.75f+tier*.22f+random.nextFloat()*.18f;
+        }
         void color(int c) { p.setColor(c); p.setStyle(Paint.Style.FILL); }
         void label(Canvas c,String s,float x,float y,float size,int col) {
             color(col); p.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD));
@@ -57,16 +66,16 @@ public class MainActivity extends Activity {
             p.setTextAlign(Paint.Align.CENTER); label(c,t,x+w/2,y+h*.65f,h*.3f,0xffffffff);
             p.setTextAlign(Paint.Align.LEFT);
         }
-        void reset() { hp=ehp=100; energy=0; px=.25f; ex=.75f; attack=enemyAttack=0; flash=0; }
+        void reset() { hp=100; energy=0; px=.25f; ex=.75f; attack=enemyAttack=0; flash=0; chooseBot(); }
         void update(float dt) {
             if(hp<=0 || ehp<=0) return;
             if(left) px=Math.max(.08f,px-dt*.55f);
             if(right) px=Math.min(.55f,px+dt*.55f);
             if(attack>0) { attack-=dt; if(attack<.12f && attack+dt>=.12f && Math.abs(ex-px)<.34f) { ehp-=18; energy=Math.min(100,energy+16); flash=.08f; } }
-            if(enemyAttack>0) { enemyAttack-=dt; if(enemyAttack<.12f && enemyAttack+dt>=.12f && Math.abs(ex-px)<.34f) hp-=9; }
+            if(enemyAttack>0) { enemyAttack-=dt; if(enemyAttack<.12f && enemyAttack+dt>=.12f && Math.abs(ex-px)<.34f) hp-=botDamage; }
             if(flash>0) flash-=dt;
             if(Math.abs(ex-px)>.27f) ex-=Math.signum(ex-px)*dt*.12f;
-            else if(random.nextFloat()<dt*.55f) enemyAttack=.35f;
+            else if(random.nextFloat()<dt*.55f*botSpeed) enemyAttack=.35f;
         }
         @Override protected void onDraw(Canvas c) {
             W=getWidth(); H=getHeight(); if(W<1||H<1)return;
@@ -80,8 +89,8 @@ public class MainActivity extends Activity {
             label(c,"CURSED ENERGY",W*.05f,H*.16f,H*.023f,0xffb7a7ff);
             bar(c,W*.05f,H*.19f,W*.28f,hp/100,0xffed4767);
             bar(c,W*.05f,H*.225f,W*.28f,energy/100,0xff8d62ff);
-            label(c,"ENEMY "+stage,W*.68f,H*.09f,H*.04f,0xffffffff);
-            bar(c,W*.68f,H*.14f,W*.27f,ehp/100,0xffff8a45);
+            label(c,botName.toUpperCase()+"  "+stage,W*.63f,H*.09f,H*.035f,0xffffffff);
+            bar(c,W*.68f,H*.14f,W*.27f,ehp/enemyMax,0xffff8a45);
             label(c,"WINS: "+wins,W*.45f,H*.09f,H*.03f,0xfff5d477);
             fighter(c,px*W,true,attack>0); fighter(c,ex*W,false,enemyAttack>0);
             if(attack>0) { color(0x99a86bff); c.drawCircle(px*W+W*.07f,H*.58f,H*.075f,p); }
