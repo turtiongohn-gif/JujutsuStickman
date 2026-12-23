@@ -359,8 +359,14 @@ func _build_battle_hud() -> void:
     bottom.offset_right = -20
     bottom.offset_top = -86
     bottom.offset_bottom = -12
-    bottom.add_child(_make_button("◀", func(): touch_move = -1.0, Color("#343650"), Vector2(90, 68)))
-    bottom.add_child(_make_button("▶", func(): touch_move = 1.0, Color("#343650"), Vector2(90, 68)))
+    var left_button := _make_button("◀", func(): touch_move = -1.0, Color("#343650"), Vector2(90, 68))
+    var right_button := _make_button("▶", func(): touch_move = 1.0, Color("#343650"), Vector2(90, 68))
+    left_button.button_down.connect(func(): touch_move = -1.0)
+    left_button.button_up.connect(_stop_left)
+    right_button.button_down.connect(func(): touch_move = 1.0)
+    right_button.button_up.connect(_stop_right)
+    bottom.add_child(left_button)
+    bottom.add_child(right_button)
     bottom.add_spacer(false)
     bottom.add_child(_make_button("ПРЫЖОК", func(): player.jump(), Color("#426b9b"), Vector2(115, 68)))
     bottom.add_child(_make_button("УДАР", _player_attack, Color("#b74c68"), Vector2(115, 68)))
