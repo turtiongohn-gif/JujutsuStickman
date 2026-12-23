@@ -21,4 +21,4 @@ The current fighters and Shibuya-like background are temporary debug drawings. T
 Open this folder in Godot 4.x and run `scenes/main.tscn`.
 
 
-Android debug APK builds are handled by `.github/workflows/build-godot-android.yml` on GitHub Actions.
+Android APK builds are handled by `.github/workflows/build-godot-android.yml` on GitHub Actions.
