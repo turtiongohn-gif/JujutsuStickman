@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#090d25"/><stop offset=".56" stop-color="#24264b"/><stop offset="1" stop-color="#6e365e"/></linearGradient>
+<linearGradient id="street" x2="0" y2="1"><stop stop-color="#33324b"/><stop offset="1" stop-color="#101525"/></linearGradient>
+<linearGradient id="neon" x2="1" y2="0"><stop stop-color="#ef356e"/><stop offset=".5" stop-color="#a44dff"/><stop offset="1" stop-color="#36c8ee"/></linearGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="9"/></filter></defs>
+<rect width="1280" height="720" fill="url(#sky)"/><circle cx="1070" cy="138" r="100" fill="#9d3359" opacity=".38" filter="url(#glow)"/>
+<!-- city towers -->
+<g><path d="M0 105H180V570H0Z" fill="#10182d"/><path d="M180 190H355V570H180Z" fill="#171c36"/><path d="M355 70H525V570H355Z" fill="#10182b"/><path d="M525 155H720V570H525Z" fill="#161c33"/><path d="M720 80H900V570H720Z" fill="#101a30"/><path d="M900 160H1080V570H900Z" fill="#191a35"/><path d="M1080 90H1280V570H1080Z" fill="#10182b"/></g>
+<!-- tower windows -->
+<g fill="#32c9ed" opacity=".76"><path d="M25 145h14v22H25zm42 0h14v22H67zm42 0h14v22h-14zm42 0h14v22h-14zM210 230h18v27h-18zm52 0h18v27h-18zm52 0h18v27h-18zM390 110h18v24h-18zm50 0h18v24h-18zm0 48h18v24h-18zm-50 0h18v24h-18zM560 200h18v28h-18zm48 0h18v28h-18zm48 0h18v28h-18zM755 125h18v26h-18zm50 0h18v26h-18zm50 0h18v26h-18zM930 210h18v26h-18zm52 0h18v26h-18zM1110 140h18v26h-18zm52 0h18v26h-18zm52 0h18v26h-18z"/></g>
+<g fill="#ff397d" opacity=".82"><rect x="35" y="275" width="105" height="72"/><rect x="382" y="260" width="115" height="78"/><rect x="755" y="280" width="118" height="90"/><rect x="1092" y="290" width="150" height="75"/></g>
+<g fill="#f2d4ff" font-family="sans-serif" font-weight="bold" font-size="25"><text x="45" y="320">JJK</text><text x="395" y="307">109</text><text x="768" y="333">TOKYO</text><text x="1110" y="337">渋谷</text></g>
+<!-- crossing signs -->
+<path d="M0 365L1280 310" stroke="#a348c5" stroke-width="6" opacity=".8"/><path d="M0 380L1280 325" stroke="#ed397f" stroke-width="3" opacity=".7"/>
+<path d="M500 380H870V540H500Z" fill="#0b1325" stroke="#49c8ef" stroke-width="5"/><path d="M520 395H850V425H520Z" fill="url(#neon)"/><g stroke="#55c8e8" stroke-width="4" opacity=".8"><path d="M550 440v80M615 440v80M680 440v80M745 440v80M810 440v80"/></g>
+<!-- road perspective -->
+<path d="M0 500L450 520L830 520L1280 490V720H0Z" fill="url(#street)"/><path d="M570 500L640 500L730 720H580Z" fill="#56516c" opacity=".55"/><path d="M0 610L1280 585M0 677L1280 660" stroke="#f55c9c" stroke-width="4" opacity=".4"/>
+<g stroke="#44d8ef" stroke-width="5" opacity=".7"><path d="M60 535L250 555M1020 532L1220 514M420 700L540 612M830 615L980 700"/></g>
+<g fill="#ef4b91" opacity=".4" filter="url(#glow)"><ellipse cx="170" cy="610" rx="130" ry="25"/><ellipse cx="1010" cy="640" rx="160" ry="28"/></g>
+</svg>
