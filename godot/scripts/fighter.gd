@@ -24,6 +24,7 @@ var combo_timer := 0.0
 var on_floor := true
 var is_player := false
 var appearance_id := 0
+var fullbody_texture: Texture2D
 var attack_cooldown := 0.0
 var flash_timer := 0.0
 
@@ -138,6 +139,24 @@ func _clamp_arena() -> void:
     position.x = clampf(position.x, 70.0, 1210.0)
 
 func _draw() -> void:
+    if fullbody_texture != null:
+        var bob := sin(Time.get_ticks_msec() * 0.008) * 2.0 if state == State.IDLE else 0.0
+        draw_ellipse(Vector2(0, 2), Vector2(44, 9), Color(0.02, 0.02, 0.06, 0.48))
+        if state == State.DASH:
+            for i in range(5):
+                draw_line(Vector2(-facing * (40 + i * 18), -80), Vector2(-facing * (90 + i * 22), -80), Color(0.55, 0.78, 1.0, 0.44 - i * 0.06), 8 - i)
+        var tint := Color(1.0, 0.78, 0.78, 1.0) if flash_timer > 0.0 else Color.WHITE
+        var draw_size := Vector2(270, 350)
+        var draw_pos := Vector2(-draw_size.x * 0.5, -draw_size.y + bob)
+        draw_texture_rect(fullbody_texture, Rect2(draw_pos, draw_size), false, tint)
+        if state == State.ATTACK:
+            draw_arc(Vector2(42 * facing, -155), 72, -0.95 if facing > 0 else PI - 0.95, 0.95 if facing > 0 else PI + 0.95, 28, Color("#ffe28b"), 6)
+        if state == State.HIT:
+            draw_line(Vector2(-55, -260), Vector2(-82, -285), Color("#ff8b9b"), 5)
+            draw_line(Vector2(50, -230), Vector2(78, -260), Color("#ff8b9b"), 5)
+        return
+
+    # Fallback vector fighter remains available if a portrait asset is missing.
     var skin := Color("#f0c4a0")
     var hair := Color("#f08f91")
     var coat := Color("#df4963")
@@ -192,27 +211,22 @@ func _draw() -> void:
     if flash_timer > 0.0:
         coat = Color.WHITE
         trim = Color.WHITE
-
     var bob := sin(Time.get_ticks_msec() * 0.012) * 2.5 if state == State.IDLE else 0.0
     var lean := 12.0 if state == State.ATTACK else 0.0
     var dir := facing
-    # Ground shadow and fast-motion trail.
     draw_ellipse(Vector2(0, 2), Vector2(38, 8), Color(0.02, 0.02, 0.06, 0.42))
     if state == State.DASH:
         for i in range(4):
             draw_line(Vector2(-dir * (35 + i * 18), -58), Vector2(-dir * (75 + i * 20), -58), Color(0.48, 0.78, 1.0, 0.45 - i * 0.08), 7 - i)
-    # Legs, boots and uniform silhouette.
     draw_line(Vector2(-8 + lean, -48), Vector2(-19, -4), Color("#191a2d"), 17)
     draw_line(Vector2(10 + lean, -48), Vector2(20, -4), Color("#191a2d"), 17)
     draw_line(Vector2(-19, -5), Vector2(-31, -3), trim, 11)
     draw_line(Vector2(20, -5), Vector2(32, -3), trim, 11)
-    # Jacket torso.
     var torso := PackedVector2Array([Vector2(-24, -105 + bob), Vector2(20, -105 + bob), Vector2(31 + lean, -48), Vector2(0 + lean, -35), Vector2(-31, -48)])
     draw_colored_polygon(torso, coat)
     draw_polyline(PackedVector2Array([Vector2(-24, -105 + bob), Vector2(20, -105 + bob), Vector2(31 + lean, -48), Vector2(0 + lean, -35), Vector2(-31, -48), Vector2(-24, -105 + bob)]), trim, 3.0, true)
     draw_line(Vector2(0, -101 + bob), Vector2(lean, -43), Color("#f6e8df"), 4)
     draw_line(Vector2(-17, -83 + bob), Vector2(17, -83 + bob), trim, 4)
-    # Arms, cuffs and fists.
     var shoulder := Vector2(20 + lean, -94 + bob)
     var fist := Vector2(56 * dir + lean, -76 + bob) if state == State.ATTACK else Vector2(35 * dir, -67 + bob)
     draw_line(Vector2(-20, -91 + bob), Vector2(-39 * dir, -65 + bob), skin, 15)
@@ -220,49 +234,18 @@ func _draw() -> void:
     draw_line(shoulder, fist, skin, 16)
     draw_line(Vector2(shoulder.x, shoulder.y + 9), Vector2(fist.x, fist.y + 9), coat, 8)
     draw_circle(fist, 9, skin)
-    # Neck and face.
     draw_rect(Rect2(-10, -127 + bob, 20, 25), skin)
     draw_circle(Vector2(0, -145 + bob), 25, skin)
     draw_arc(Vector2(0, -145 + bob), 25, PI, TAU, 28, Color("#382438"), 3)
-    # Hair cap and spikes vary by fighter.
     draw_circle(Vector2(0, -164 + bob), 25, hair)
     var spikes := PackedVector2Array([Vector2(-25, -151 + bob), Vector2(-37, -179 + bob), Vector2(-20, -171 + bob), Vector2(-12, -195 + bob), Vector2(0, -174 + bob), Vector2(14, -197 + bob), Vector2(18, -173 + bob), Vector2(38, -181 + bob), Vector2(27, -148 + bob)])
     draw_colored_polygon(spikes, hair)
-    # Face, eyebrows and eyes.
     draw_line(Vector2(-16, -150 + bob), Vector2(-5, -151 + bob), Color("#2a2030"), 3)
     draw_line(Vector2(5, -151 + bob), Vector2(16, -150 + bob), Color("#2a2030"), 3)
     draw_circle(Vector2(-10, -145 + bob), 2.8, Color("#191a2a"))
     draw_circle(Vector2(10, -145 + bob), 2.8, Color("#191a2a"))
     draw_line(Vector2(0, -143 + bob), Vector2(-2, -133 + bob), Color("#b87570"), 2)
     draw_line(Vector2(-5, -128 + bob), Vector2(5, -128 + bob), Color("#843e52"), 2)
-    # Character-specific accents.
-    if appearance_id == 7:
-        draw_circle(Vector2(-25, -183 + bob), 14, hair)
-        draw_circle(Vector2(25, -183 + bob), 14, hair)
-        draw_circle(Vector2(-10, -145 + bob), 4, Color("#171923"))
-        draw_circle(Vector2(10, -145 + bob), 4, Color("#171923"))
-    elif appearance_id == 5:
-        draw_line(Vector2(20, -170 + bob), Vector2(47, -190 + bob), hair, 8)
-        draw_rect(Rect2(-18, -153 + bob, 36, 8), Color("#26352e"))
-    elif appearance_id == 6:
-        draw_rect(Rect2(-28, -116 + bob, 56, 23), Color("#e4e6ed"))
-        draw_line(Vector2(-15, -107 + bob), Vector2(15, -107 + bob), Color("#374d55"), 3)
-    elif appearance_id == 8:
-        draw_line(Vector2(-17, -150 + bob), Vector2(-5, -151 + bob), Color("#342a1f"), 5)
-        draw_line(Vector2(5, -151 + bob), Vector2(17, -150 + bob), Color("#342a1f"), 5)
-        draw_line(Vector2(-25, -145 + bob), Vector2(-4, -145 + bob), Color("#25232a"), 4)
-        draw_line(Vector2(4, -145 + bob), Vector2(25, -145 + bob), Color("#25232a"), 4)
-    elif appearance_id == 9:
-        draw_arc(Vector2(0, -160 + bob), 28, PI, TAU, 18, Color("#34272b"), 6)
-        draw_line(Vector2(-20, -122 + bob), Vector2(20, -122 + bob), Color("#ead2b6"), 5)
-    elif appearance_id == 10:
-        draw_line(Vector2(-18, -156 + bob), Vector2(-7, -149 + bob), Color("#8f344b"), 5)
-        draw_line(Vector2(7, -149 + bob), Vector2(18, -156 + bob), Color("#8f344b"), 5)
-        draw_circle(Vector2(-10, -145 + bob), 4, Color("#e84d6d"))
-        draw_circle(Vector2(10, -145 + bob), 4, Color("#e84d6d"))
-    elif appearance_id == 11:
-        draw_line(Vector2(-25, -130 + bob), Vector2(25, -130 + bob), Color("#b4b5d5"), 4)
-        draw_line(Vector2(-24, -120 + bob), Vector2(24, -120 + bob), Color("#b4b5d5"), 3)
     if appearance_id == 2:
         draw_line(Vector2(-24, -145 + bob), Vector2(24, -145 + bob), Color("#111a32"), 7)
         draw_circle(Vector2(-10, -145 + bob), 3, Color("#8cecff"))
