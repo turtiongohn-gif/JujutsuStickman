@@ -33,6 +33,7 @@ var match_label: Label
 var technique_cooldown := 0.0
 var domain_cooldown := 0.0
 var domain_active := 0.0
+var vfx_timer := 0.0
 var damage_popups: Array[Dictionary] = []
 const TECHNIQUES := [
  {"name":"ЧЁРНЫЙ ВСПЛЕСК","domain":"НЕОГРАНИЧЕННАЯ ПУСТОТА","damage":22.0,"domain_damage":42.0,"range":205.0,"cooldown":4.0,"color":Color("#ef526b")},
@@ -61,6 +62,15 @@ func _physics_process(delta: float) -> void:
     technique_cooldown = maxf(0.0, technique_cooldown - delta)
     domain_cooldown = maxf(0.0, domain_cooldown - delta)
     domain_active = maxf(0.0, domain_active - delta)
+    vfx_timer = maxf(0.0, vfx_timer - delta)
+    for i in range(damage_popups.size() - 1, -1, -1):
+        var popup: Dictionary = damage_popups[i]
+        popup.time += delta
+        popup.position.y -= 58.0 * delta
+        if popup.time >= 0.8:
+            damage_popups.remove_at(i)
+        else:
+            damage_popups[i] = popup
     if current_screen != "battle" or round_over or not is_instance_valid(player) or not is_instance_valid(enemy):
         return
     var axis := Input.get_axis("move_left", "move_right")
@@ -106,6 +116,7 @@ func _player_attack() -> void:
 func _apply_damage(target: Fighter, amount: float, knockback: float, source_x: float) -> void:
     target.take_hit(amount, knockback, source_x)
     screen_flash = maxf(screen_flash, 0.07 if amount < 20.0 else 0.14)
+    vfx_timer = 0.32
     damage_popups.append({"position": target.position + Vector2(0, -235), "time": 0.0, "text": str(roundi(amount)), "color": Color("#ffe28b") if amount >= 25.0 else Color.WHITE})
     if amount >= 25.0:
         var tw := create_tween()
@@ -118,6 +129,7 @@ func _use_technique() -> void:
     var data: Dictionary = TECHNIQUES[selected_index]
     technique_cooldown = float(data.cooldown)
     player.attack()
+    vfx_timer = 0.65
     if absf(player.position.x - enemy.position.x) <= float(data.range):
         await get_tree().create_timer(0.18).timeout
         if is_instance_valid(enemy) and current_screen == "battle" and not round_over:
@@ -129,6 +141,7 @@ func _use_domain() -> void:
     var data: Dictionary = TECHNIQUES[selected_index]
     domain_cooldown = 28.0
     domain_active = 2.5
+    vfx_timer = 1.0
     screen_flash = 0.22
     var tw := create_tween()
     tw.tween_property(self, "position", Vector2(12, -6), 0.05)
@@ -538,9 +551,16 @@ func _draw() -> void:
             draw_arc(Vector2(640, 430), 360.0 + sin(elapsed * 8.0) * 18.0, 0.0, TAU, 96, dc.lightened(0.45), 8.0)
             draw_string(ThemeDB.fallback_font, Vector2(640, 270), str(TECHNIQUES[selected_index].domain), HORIZONTAL_ALIGNMENT_CENTER, 900, 34, Color.WHITE)
             draw_string(ThemeDB.fallback_font, Vector2(640, 315), "РАСШИРЕНИЕ ТЕРРИТОРИИ", HORIZONTAL_ALIGNMENT_CENTER, 900, 20, dc.lightened(0.4))
+        if vfx_timer > 0.0:
+            var impact_center := enemy.position + Vector2(0, -135)
+            var effect_color: Color = TECHNIQUES[selected_index].color
+            for ray in range(14):
+                var angle := TAU * float(ray) / 14.0 + elapsed * 1.8
+                var reach := 35.0 + (1.0 - vfx_timer) * 90.0
+                draw_line(impact_center + Vector2(cos(angle), sin(angle)) * 12.0, impact_center + Vector2(cos(angle), sin(angle)) * reach, effect_color.lightened(0.45), 4.0)
         for popup in damage_popups:
-            popup.time += 0.0
-            draw_string(ThemeDB.fallback_font, popup.position, popup.text, HORIZONTAL_ALIGNMENT_CENTER, -1, 30, popup.color)
+            var popup_alpha := 1.0 - float(popup.time) / 0.8
+            draw_string(ThemeDB.fallback_font, popup.position, popup.text, HORIZONTAL_ALIGNMENT_CENTER, -1, 30, Color(popup.color.r, popup.color.g, popup.color.b, popup_alpha))
         if screen_flash > 0.0:
             draw_rect(Rect2(0, 0, 1280, 720), Color(1, 1, 1, screen_flash * 1.7))
 
