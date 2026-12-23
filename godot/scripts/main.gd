@@ -35,6 +35,10 @@ var domain_cooldown := 0.0
 var domain_active := 0.0
 var vfx_timer := 0.0
 var damage_popups: Array[Dictionary] = []
+var coins := 1000
+var player_level := 1
+var wins := 0
+var reward_claimed := false
 const TECHNIQUES := [
  {"name":"ЧЁРНЫЙ ВСПЛЕСК","domain":"НЕОГРАНИЧЕННАЯ ПУСТОТА","damage":22.0,"domain_damage":42.0,"range":205.0,"cooldown":4.0,"color":Color("#ef526b")},
  {"name":"ТЕНИ: НУЭ","domain":"САД ХИМЕРЫ","damage":19.0,"domain_damage":38.0,"range":330.0,"cooldown":4.5,"color":Color("#5a9cbb")},
@@ -59,6 +63,7 @@ const ARENAS := [
 
 func _ready() -> void:
     _configure_input()
+    _load_profile()
     randomize()
     _build_ui()
     queue_redraw()
@@ -166,6 +171,13 @@ func _on_player_defeated() -> void:
 func _on_enemy_defeated() -> void:
     round_over = true
     result_text = "ПОБЕДА"
+    if not reward_claimed:
+        reward_claimed = true
+        wins += 1
+        coins += 350
+        if wins % 3 == 0:
+            player_level += 1
+        _save_profile()
     _show_battle_result()
 
 func _on_health_changed(_current: float, _maximum: float) -> void:
@@ -360,6 +372,7 @@ func _show_hub() -> void:
     hero_box.add_child(preview)
     hero_box.add_child(_make_button("ВЫБРАТЬ ПЕРСОНАЖА", _show_select, Color("#8c55c6"), Vector2(300, 62)))
     hero_box.add_child(_make_button("БЫСТРЫЙ БОЙ", _start_battle, Color("#bd536b"), Vector2(300, 54)))
+    hero_box.add_child(_make_button("ПРОКАЧКА МАГА", _show_upgrades, Color("#8056bd"), Vector2(300, 48)))
     var footer := HBoxContainer.new()
     footer.add_child(_make_label("ХАБ", 15, Color("#e7bd77")))
     footer.add_spacer(false)
@@ -475,6 +488,53 @@ func _add_stat(parent: VBoxContainer, title: String, value: int, tint: Color) ->
     bar.custom_minimum_size.y = 7
     parent.add_child(bar)
 
+func _load_profile() -> void:
+    var cfg := ConfigFile.new()
+    if cfg.load("user://profile.cfg") == OK:
+        coins = int(cfg.get_value("profile", "coins", coins))
+        player_level = int(cfg.get_value("profile", "level", player_level))
+        wins = int(cfg.get_value("profile", "wins", wins))
+
+func _save_profile() -> void:
+    var cfg := ConfigFile.new()
+    cfg.set_value("profile", "coins", coins)
+    cfg.set_value("profile", "level", player_level)
+    cfg.set_value("profile", "wins", wins)
+    cfg.save("user://profile.cfg")
+
+func _show_upgrades() -> void:
+    current_screen = "upgrades"
+    var outer := _make_page("РАЗВИТИЕ МАГА", "Трать заработанные монеты, усиливай бойца и поднимай свой уровень.")
+    var panel := PanelContainer.new()
+    panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    _style_panel(panel, Color("#201b39"), Color("#a35caa"))
+    outer.add_child(panel)
+    var col := VBoxContainer.new()
+    col.add_theme_constant_override("separation", 20)
+    panel.add_child(col)
+    col.add_child(_make_label("УРОВЕНЬ %d" % player_level, 30, Color("#f0bd83")))
+    col.add_child(_make_label("МОНЕТЫ: %d" % coins, 22))
+    col.add_child(_make_label("СИЛА УДАРА: %d" % (82 + player_level * 2), 20))
+    col.add_child(_make_button("УСИЛИТЬ УДАР  •  500 МОНЕТ", _buy_attack_upgrade, Color("#bd536b"), Vector2(0, 60)))
+    col.add_child(_make_label("ЗДОРОВЬЕ: %d" % (100 + player_level * 5), 20))
+    col.add_child(_make_button("УСИЛИТЬ ЗДОРОВЬЕ  •  500 МОНЕТ", _buy_health_upgrade, Color("#426b9b"), Vector2(0, 60)))
+    col.add_spacer(false)
+    col.add_child(_make_button("← НАЗАД В ХАБ", _show_hub, Color("#343650"), Vector2(0, 52)))
+
+func _buy_attack_upgrade() -> void:
+    if coins >= 500:
+        coins -= 500
+        player_level += 1
+        _save_profile()
+    _show_upgrades()
+
+func _buy_health_upgrade() -> void:
+    if coins >= 500:
+        coins -= 500
+        player_level += 1
+        _save_profile()
+    _show_upgrades()
+
 func _select_fighter(index: int) -> void:
     selected_index = index
     _show_select()
@@ -485,6 +545,7 @@ func _start_battle() -> void:
 func _begin_battle() -> void:
     current_screen = "battle"
     round_over = false
+    reward_claimed = false
     result_text = ""
     touch_move = 0.0
     _clear_ui()
@@ -589,6 +650,8 @@ func _show_battle_result() -> void:
     box.add_theme_constant_override("separation", 18)
     overlay.add_child(box)
     box.add_child(_make_label(result_text, 48, Color("#f0bd83")))
+    if result_text == "ПОБЕДА":
+        box.add_child(_make_label("+350 МОНЕТ  •  ПОБЕДЫ: %d" % wins, 18, Color("#e8d18c")))
     box.add_child(_make_button("ЕЩЁ РАЗ", _start_battle, Color("#9b62d5")))
     box.add_child(_make_button("В ХАБ", _show_hub, Color("#343650")))
 
