@@ -5,7 +5,15 @@ const FIGHTERS := [
     {"name":"ЮДЗИ ИТАДОРИ","rank":"GRADE 1","style":"БЛИЖНИЙ БОЙ","hp":100,"power":82,"speed":88,"portrait":"res://assets/portraits/yuji.svg","color":Color("#ef526b")},
     {"name":"МЭГУМИ ФУШИГУРО","rank":"GRADE 2","style":"ТЕХНИКА ТЕНЕЙ","hp":92,"power":78,"speed":84,"portrait":"res://assets/portraits/megumi.svg","color":Color("#5a9cbb")},
     {"name":"САТОРУ ГОДЗЁ","rank":"SPECIAL GRADE","style":"БЕЗГРАНИЧНОСТЬ","hp":95,"power":98,"speed":92,"portrait":"res://assets/portraits/gojo.svg","color":Color("#78c9f0")},
-    {"name":"НОБАРА КУГИСАКИ","rank":"GRADE 3","style":"РЕЗОНАНС","hp":88,"power":86,"speed":80,"portrait":"res://assets/portraits/nobara.svg","color":Color("#d99b50")}
+    {"name":"НОБАРА КУГИСАКИ","rank":"GRADE 3","style":"РЕЗОНАНС","hp":88,"power":86,"speed":80,"portrait":"res://assets/portraits/nobara.svg","color":Color("#d99b50")},
+    {"name":"ЮТА ОККОЦУ","rank":"SPECIAL GRADE","style":"РИКА / КОПИРОВАНИЕ","hp":96,"power":95,"speed":78,"portrait":"res://assets/portraits/yuta.svg","color":Color("#b9c9e8")},
+    {"name":"МАКИ ДЗЕНИН","rank":"GRADE 1","style":"ПРОКЛЯТЫЕ ИНСТРУМЕНТЫ","hp":94,"power":91,"speed":96,"portrait":"res://assets/portraits/maki.svg","color":Color("#8bc28c")},
+    {"name":"ТОГЭ ИНУМАКИ","rank":"GRADE 1","style":"ПРОКЛЯТИЕ РЕЧИ","hp":84,"power":93,"speed":90,"portrait":"res://assets/portraits/toge.svg","color":Color("#a8d7c8")},
+    {"name":"ПАНДА","rank":"GRADE 2","style":"МУЛЬТИ-ЯДРО","hp":100,"power":88,"speed":70,"portrait":"res://assets/portraits/panda.svg","color":Color("#d6c6a5")},
+    {"name":"КЭНТО НАНАМИ","rank":"GRADE 1","style":"ТЕХНИКА 7:3","hp":93,"power":94,"speed":72,"portrait":"res://assets/portraits/nanami.svg","color":Color("#d5b76d")},
+    {"name":"АОЙ ТОДО","rank":"GRADE 1","style":"БУГИ-ВУГИ","hp":98,"power":90,"speed":86,"portrait":"res://assets/portraits/todo.svg","color":Color("#c68d78")},
+    {"name":"РЁМЭН СУКУНА","rank":"SPECIAL GRADE","style":"РАССЕКАЮЩИЕ УДАРЫ","hp":100,"power":100,"speed":94,"portrait":"res://assets/portraits/sukuna.svg","color":Color("#d45c73")},
+    {"name":"МАХИТО","rank":"SPECIAL GRADE","style":"ИСКАЖЕНИЕ ДУШИ","hp":90,"power":97,"speed":89,"portrait":"res://assets/portraits/mahito.svg","color":Color("#8d91ce")}
 ]
 
 var player: Fighter
@@ -19,6 +27,7 @@ var touch_move := 0.0
 var touch_buttons := {}
 var ui_root: Control
 var selected_index := 0
+var selected_arena := 0
 var current_screen := "hub"
 var match_label: Label
 
@@ -246,40 +255,81 @@ func _show_hub() -> void:
 
 func _show_select() -> void:
     current_screen = "select"
-    var outer := _make_page("ВЫБЕРИ СВОЕГО БОЙЦА", "У каждого мага своя сила, скорость и проклятая техника.")
-    var cards := HBoxContainer.new()
-    cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    cards.add_theme_constant_override("separation", 16)
-    outer.add_child(cards)
+    var outer := _make_page("ВЫБЕРИ СВОЕГО БОЙЦА", "12 бойцов с разными техниками. Нажми на карточку, чтобы выбрать; затем подтверди выбор.")
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    outer.add_child(scroll)
+    var grid := GridContainer.new()
+    grid.columns = 4
+    grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    grid.add_theme_constant_override("h_separation", 12)
+    grid.add_theme_constant_override("v_separation", 12)
+    scroll.add_child(grid)
     for i in range(FIGHTERS.size()):
         var data: Dictionary = FIGHTERS[i]
         var card := PanelContainer.new()
+        card.custom_minimum_size = Vector2(0, 205)
         card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-        _style_panel(card, Color("#1b1c34") if i != selected_index else Color("#2a2142"), data.color if i == selected_index else Color("#45435f"))
-        cards.add_child(card)
+        _style_panel(card, Color("#2a2142") if i == selected_index else Color("#1b1c34"), data.color if i == selected_index else Color("#45435f"))
+        grid.add_child(card)
         var column := VBoxContainer.new()
-        column.add_theme_constant_override("separation", 8)
+        column.add_theme_constant_override("separation", 4)
         card.add_child(column)
         var portrait := TextureRect.new()
         portrait.texture = load(data.portrait)
-        portrait.custom_minimum_size = Vector2(0, 240)
-        portrait.size_flags_vertical = Control.SIZE_EXPAND_FILL
+        portrait.custom_minimum_size = Vector2(0, 112)
         portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
         portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
         column.add_child(portrait)
-        column.add_child(_make_label(data.name, 18))
-        column.add_child(_make_label(data.rank, 13, data.color))
-        column.add_child(_make_label(data.style, 13, Color("#bcb7d1")))
-        _add_stat(column, "ЗДОРОВЬЕ", data.hp, data.color)
-        _add_stat(column, "УРОН", data.power, data.color)
-        _add_stat(column, "СКОРОСТЬ", data.speed, data.color)
-        var choose_text := "ВЫБРАН" if i == selected_index else "ВЫБРАТЬ"
-        column.add_child(_make_button(choose_text, _select_fighter.bind(i), data.color, Vector2(0, 48)))
+        column.add_child(_make_label(data.name, 14))
+        column.add_child(_make_label(data.rank, 11, data.color))
+        column.add_child(_make_label(data.style, 10, Color("#bcb7d1")))
+        var choose_text := "✓ ВЫБРАН" if i == selected_index else "ВЫБРАТЬ"
+        column.add_child(_make_button(choose_text, _select_fighter.bind(i), data.color, Vector2(0, 34)))
     var bottom := HBoxContainer.new()
+    bottom.add_child(_make_label("ВЫБРАН: " + str(FIGHTERS[selected_index].name), 15, FIGHTERS[selected_index].color))
     bottom.add_spacer(false)
-    bottom.add_child(_make_button("В БОЙ", _start_battle, Color("#bd536b"), Vector2(210, 58)))
+    bottom.add_child(_make_button("ДАЛЕЕ: ВЫБОР АРЕНЫ →", _show_arena_select, Color("#bd536b"), Vector2(285, 54)))
     outer.add_child(bottom)
+
+func _show_arena_select() -> void:
+    current_screen = "arena"
+    var outer := _make_page("ВЫБЕРИ АРЕНУ", "Сначала выбери место битвы. После подтверждения начнётся бой.")
+    var arenas := [
+        {"name":"ТОКИЙСКАЯ ШКОЛА","desc":"Тренировочная площадка","color":Color("#536d91")},
+        {"name":"СИБУЯ","desc":"Ночной город и неон","color":Color("#8c526e")},
+        {"name":"СТАНЦИЯ МЕТРО","desc":"Подземная платформа","color":Color("#77728c")},
+        {"name":"ПРОКЛЯТЫЙ ХРАМ","desc":"Святилище Сукуны","color":Color("#a35c4f")}
+    ]
+    var grid := GridContainer.new()
+    grid.columns = 2
+    grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    grid.add_theme_constant_override("h_separation", 18)
+    grid.add_theme_constant_override("v_separation", 14)
+    outer.add_child(grid)
+    for i in range(arenas.size()):
+        var arena: Dictionary = arenas[i]
+        var panel := PanelContainer.new()
+        panel.custom_minimum_size = Vector2(0, 150)
+        _style_panel(panel, Color("#2a2142") if i == selected_arena else Color("#1b1c34"), arena.color)
+        grid.add_child(panel)
+        var col := VBoxContainer.new()
+        panel.add_child(col)
+        col.add_child(_make_label(arena.name, 22))
+        col.add_child(_make_label(arena.desc, 14, Color("#c3bdd7")))
+        col.add_spacer(false)
+        col.add_child(_make_button("✓ ВЫБРАНА" if i == selected_arena else "ВЫБРАТЬ", _select_arena.bind(i), arena.color, Vector2(0, 42)))
+    var bottom := HBoxContainer.new()
+    bottom.add_child(_make_button("← К ПЕРСОНАЖАМ", _show_select, Color("#343650"), Vector2(220, 54)))
+    bottom.add_spacer(false)
+    bottom.add_child(_make_button("НАЧАТЬ БОЙ", _begin_battle, Color("#bd536b"), Vector2(220, 54)))
+    outer.add_child(bottom)
+
+func _select_arena(index: int) -> void:
+    selected_arena = index
+    _show_arena_select()
 
 func _add_stat(parent: VBoxContainer, title: String, value: int, tint: Color) -> void:
     var line := HBoxContainer.new()
@@ -297,6 +347,9 @@ func _select_fighter(index: int) -> void:
     _show_select()
 
 func _start_battle() -> void:
+    _show_arena_select()
+
+func _begin_battle() -> void:
     current_screen = "battle"
     round_over = false
     result_text = ""
@@ -350,7 +403,7 @@ func _build_battle_hud() -> void:
     ui_root.add_child(top)
     top.add_child(_make_button("← ВЫХОД", _show_hub, Color("#343650"), Vector2(145, 44)))
     top.add_spacer(false)
-    top.add_child(_make_label("АРЕНА  /  СЛУЧАЙНЫЙ ПРОТИВНИК", 17, Color("#f0bd83")))
+    top.add_child(_make_label(["ТОКИЙСКАЯ ШКОЛА","СИБУЯ","СТАНЦИЯ МЕТРО","ПРОКЛЯТЫЙ ХРАМ"][selected_arena] + "  /  СЛУЧАЙНЫЙ ПРОТИВНИК", 17, Color("#f0bd83")))
     top.add_spacer(false)
     top.add_child(_make_label("КОМБО: J / Z   •   РЫВОК: K / X", 13, Color("#aaa8c5")))
     var bottom := HBoxContainer.new()
