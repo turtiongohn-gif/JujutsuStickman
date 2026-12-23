@@ -146,7 +146,7 @@ func _draw() -> void:
             for i in range(5):
                 draw_line(Vector2(-facing * (40 + i * 18), -80), Vector2(-facing * (90 + i * 22), -80), Color(0.55, 0.78, 1.0, 0.44 - i * 0.06), 8 - i)
         var tint := Color(1.0, 0.78, 0.78, 1.0) if flash_timer > 0.0 else Color.WHITE
-        var draw_size := Vector2(270, 350)
+        var draw_size := Vector2(340, 440)
         var pose_scale := Vector2.ONE
         var pose_rotation := 0.0
         var pose_offset := Vector2(0, bob)
