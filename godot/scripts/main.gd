@@ -2,18 +2,18 @@ extends Node2D
 
 const FLOOR_Y := 570.0
 const FIGHTERS := [
-    {"name":"ЮДЗИ ИТАДОРИ","rank":"GRADE 1","style":"БЛИЖНИЙ БОЙ","hp":100,"power":82,"speed":88,"portrait":"res://assets/portraits/yuji.svg","color":Color("#ef526b")},
-    {"name":"МЭГУМИ ФУШИГУРО","rank":"GRADE 2","style":"ТЕХНИКА ТЕНЕЙ","hp":92,"power":78,"speed":84,"portrait":"res://assets/portraits/megumi.svg","color":Color("#5a9cbb")},
-    {"name":"САТОРУ ГОДЗЁ","rank":"SPECIAL GRADE","style":"БЕЗГРАНИЧНОСТЬ","hp":95,"power":98,"speed":92,"portrait":"res://assets/portraits/gojo.svg","color":Color("#78c9f0")},
-    {"name":"НОБАРА КУГИСАКИ","rank":"GRADE 3","style":"РЕЗОНАНС","hp":88,"power":86,"speed":80,"portrait":"res://assets/portraits/nobara.svg","color":Color("#d99b50")},
-    {"name":"ЮТА ОККОЦУ","rank":"SPECIAL GRADE","style":"РИКА / КОПИРОВАНИЕ","hp":96,"power":95,"speed":78,"portrait":"res://assets/portraits/yuta.svg","color":Color("#b9c9e8")},
-    {"name":"МАКИ ДЗЕНИН","rank":"GRADE 1","style":"ПРОКЛЯТЫЕ ИНСТРУМЕНТЫ","hp":94,"power":91,"speed":96,"portrait":"res://assets/portraits/maki.svg","color":Color("#8bc28c")},
-    {"name":"ТОГЭ ИНУМАКИ","rank":"GRADE 1","style":"ПРОКЛЯТИЕ РЕЧИ","hp":84,"power":93,"speed":90,"portrait":"res://assets/portraits/toge.svg","color":Color("#a8d7c8")},
-    {"name":"ПАНДА","rank":"GRADE 2","style":"МУЛЬТИ-ЯДРО","hp":100,"power":88,"speed":70,"portrait":"res://assets/portraits/panda.svg","color":Color("#d6c6a5")},
-    {"name":"КЭНТО НАНАМИ","rank":"GRADE 1","style":"ТЕХНИКА 7:3","hp":93,"power":94,"speed":72,"portrait":"res://assets/portraits/nanami.svg","color":Color("#d5b76d")},
-    {"name":"АОЙ ТОДО","rank":"GRADE 1","style":"БУГИ-ВУГИ","hp":98,"power":90,"speed":86,"portrait":"res://assets/portraits/todo.svg","color":Color("#c68d78")},
-    {"name":"РЁМЭН СУКУНА","rank":"SPECIAL GRADE","style":"РАССЕКАЮЩИЕ УДАРЫ","hp":100,"power":100,"speed":94,"portrait":"res://assets/portraits/sukuna.svg","color":Color("#d45c73")},
-    {"name":"МАХИТО","rank":"SPECIAL GRADE","style":"ИСКАЖЕНИЕ ДУШИ","hp":90,"power":97,"speed":89,"portrait":"res://assets/portraits/mahito.svg","color":Color("#8d91ce")}
+    {"name":"ЮДЗИ ИТАДОРИ","rank":"GRADE 1","style":"БЛИЖНИЙ БОЙ","hp":100,"power":82,"speed":88,"portrait":"res://assets/fullbody/yuji.svg","color":Color("#ef526b")},
+    {"name":"МЭГУМИ ФУШИГУРО","rank":"GRADE 2","style":"ТЕХНИКА ТЕНЕЙ","hp":92,"power":78,"speed":84,"portrait":"res://assets/fullbody/megumi.svg","color":Color("#5a9cbb")},
+    {"name":"САТОРУ ГОДЗЁ","rank":"SPECIAL GRADE","style":"БЕЗГРАНИЧНОСТЬ","hp":95,"power":98,"speed":92,"portrait":"res://assets/fullbody/gojo.svg","color":Color("#78c9f0")},
+    {"name":"НОБАРА КУГИСАКИ","rank":"GRADE 3","style":"РЕЗОНАНС","hp":88,"power":86,"speed":80,"portrait":"res://assets/fullbody/nobara.svg","color":Color("#d99b50")},
+    {"name":"ЮТА ОККОЦУ","rank":"SPECIAL GRADE","style":"РИКА / КОПИРОВАНИЕ","hp":96,"power":95,"speed":78,"portrait":"res://assets/fullbody/yuta.svg","color":Color("#b9c9e8")},
+    {"name":"МАКИ ДЗЕНИН","rank":"GRADE 1","style":"ПРОКЛЯТЫЕ ИНСТРУМЕНТЫ","hp":94,"power":91,"speed":96,"portrait":"res://assets/fullbody/maki.svg","color":Color("#8bc28c")},
+    {"name":"ТОГЭ ИНУМАКИ","rank":"GRADE 1","style":"ПРОКЛЯТИЕ РЕЧИ","hp":84,"power":93,"speed":90,"portrait":"res://assets/fullbody/toge.svg","color":Color("#a8d7c8")},
+    {"name":"ПАНДА","rank":"GRADE 2","style":"МУЛЬТИ-ЯДРО","hp":100,"power":88,"speed":70,"portrait":"res://assets/fullbody/panda.svg","color":Color("#d6c6a5")},
+    {"name":"КЭНТО НАНАМИ","rank":"GRADE 1","style":"ТЕХНИКА 7:3","hp":93,"power":94,"speed":72,"portrait":"res://assets/fullbody/nanami.svg","color":Color("#d5b76d")},
+    {"name":"АОЙ ТОДО","rank":"GRADE 1","style":"БУГИ-ВУГИ","hp":98,"power":90,"speed":86,"portrait":"res://assets/fullbody/todo.svg","color":Color("#c68d78")},
+    {"name":"РЁМЭН СУКУНА","rank":"SPECIAL GRADE","style":"РАССЕКАЮЩИЕ УДАРЫ","hp":100,"power":100,"speed":94,"portrait":"res://assets/fullbody/sukuna.svg","color":Color("#d45c73")},
+    {"name":"МАХИТО","rank":"SPECIAL GRADE","style":"ИСКАЖЕНИЕ ДУШИ","hp":90,"power":97,"speed":89,"portrait":"res://assets/fullbody/mahito.svg","color":Color("#8d91ce")}
 ]
 
 var player: Fighter
@@ -249,10 +249,11 @@ func _make_page(title: String, subtitle: String) -> VBoxContainer:
     _clear_ui()
     var margin := MarginContainer.new()
     margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    margin.add_theme_constant_override("margin_left", 42)
-    margin.add_theme_constant_override("margin_right", 42)
-    margin.add_theme_constant_override("margin_top", 28)
-    margin.add_theme_constant_override("margin_bottom", 28)
+    var compact := get_viewport_rect().size.x < 900.0
+    margin.add_theme_constant_override("margin_left", 18 if compact else 34)
+    margin.add_theme_constant_override("margin_right", 18 if compact else 34)
+    margin.add_theme_constant_override("margin_top", 16 if compact else 24)
+    margin.add_theme_constant_override("margin_bottom", 16 if compact else 24)
     ui_root.add_child(margin)
     var outer := VBoxContainer.new()
     outer.add_theme_constant_override("separation", 18)
@@ -262,10 +263,41 @@ func _make_page(title: String, subtitle: String) -> VBoxContainer:
     header.add_spacer(false)
     header.add_child(_make_button("В ХАБ", _show_hub, Color("#343650"), Vector2(130, 44)))
     outer.add_child(header)
-    outer.add_child(_make_label(title, 42))
-    outer.add_child(_make_label(subtitle, 17, Color("#aaa8c5")))
+    outer.add_child(_make_label(title, 32 if get_viewport_rect().size.x < 900.0 else 40))
+    outer.add_child(_make_label(subtitle, 15, Color("#aaa8c5")))
     return outer
 
+func _show_loading_screen() -> void:
+    current_screen = "loading"
+    _clear_ui()
+    var shade := ColorRect.new()
+    shade.color = Color("#090b18")
+    shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    ui_root.add_child(shade)
+    var center := VBoxContainer.new()
+    center.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    center.position = Vector2(-250, -190)
+    center.custom_minimum_size = Vector2(500, 380)
+    center.add_theme_constant_override("separation", 18)
+    shade.add_child(center)
+    var logo := TextureRect.new()
+    logo.texture = load("res://assets/icon.svg")
+    logo.custom_minimum_size = Vector2(180, 180)
+    logo.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+    logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    center.add_child(logo)
+    center.add_child(_make_label("JUJUTSU", 44, Color("#f3eaff")))
+    center.add_child(_make_label("STICKMAN BATTLES  /  CURSED ERA", 16, Color("#c59bff")))
+    center.add_child(_make_label("ПРОБУЖДЕНИЕ ПРОКЛЯТОЙ ЭНЕРГИИ…", 14, Color("#aaa8c5")))
+    var progress := ProgressBar.new()
+    progress.custom_minimum_size = Vector2(0, 16)
+    progress.value = 0
+    center.add_child(progress)
+    var tween := create_tween()
+    tween.tween_property(progress, "value", 100.0, 1.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+    await get_tree().create_timer(1.85).timeout
+    if current_screen == "loading":
+        _show_hub()
 func _show_hub() -> void:
     current_screen = "hub"
     _remove_fighters()
@@ -315,9 +347,9 @@ func _show_hub() -> void:
     hero_box.add_child(_make_label("Выбери мага дзюдзюцу и выйди на арену.\nКаждый боец обладает своими параметрами и стилем.", 18, Color("#c3bdd7")))
     var preview := TextureRect.new()
     preview.texture = load(FIGHTERS[selected_index].portrait)
-    preview.custom_minimum_size = Vector2(160, 190)
+    preview.custom_minimum_size = Vector2(210, 280)
     preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+    preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     hero_box.add_child(preview)
     hero_box.add_child(_make_button("ВЫБРАТЬ ПЕРСОНАЖА", _show_select, Color("#8c55c6"), Vector2(300, 62)))
     hero_box.add_child(_make_button("БЫСТРЫЙ БОЙ", _start_battle, Color("#bd536b"), Vector2(300, 54)))
