@@ -190,7 +190,7 @@ func _build_ui() -> void:
     ui_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     ui_root.mouse_filter = Control.MOUSE_FILTER_PASS
     layer.add_child(ui_root)
-    _show_hub()
+    _show_loading_screen()
 
 func _clear_ui() -> void:
     for child in ui_root.get_children():
