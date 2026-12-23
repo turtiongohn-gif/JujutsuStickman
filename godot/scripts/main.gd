@@ -361,44 +361,62 @@ func _show_hub() -> void:
 
 func _show_select() -> void:
     current_screen = "select"
-    var outer := _make_page("ВЫБЕРИ СВОЕГО БОЙЦА", "12 бойцов с разными техниками. Нажми на карточку, чтобы выбрать; затем подтверди выбор.")
+    var outer := _make_page("ВЫБЕРИ СВОЕГО БОЙЦА", "12 уникальных магов • карточки в полный рост • выбери бойца и его проклятую технику")
     var scroll := ScrollContainer.new()
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     outer.add_child(scroll)
     var grid := GridContainer.new()
-    grid.columns = 4
+    grid.columns = 2 if get_viewport_rect().size.x < 900.0 else 3
     grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    grid.add_theme_constant_override("h_separation", 12)
-    grid.add_theme_constant_override("v_separation", 12)
+    grid.add_theme_constant_override("h_separation", 14)
+    grid.add_theme_constant_override("v_separation", 14)
     scroll.add_child(grid)
     for i in range(FIGHTERS.size()):
         var data: Dictionary = FIGHTERS[i]
+        var tech: Dictionary = TECHNIQUES[i]
         var card := PanelContainer.new()
-        card.custom_minimum_size = Vector2(0, 205)
+        card.custom_minimum_size = Vector2(0, 420)
         card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        _style_panel(card, Color("#2a2142") if i == selected_index else Color("#1b1c34"), data.color if i == selected_index else Color("#45435f"))
+        _style_panel(card, Color("#28203e") if i == selected_index else Color("#151a30"), data.color if i == selected_index else Color("#3d4260"))
         grid.add_child(card)
         var column := VBoxContainer.new()
-        column.add_theme_constant_override("separation", 4)
+        column.add_theme_constant_override("separation", 7)
         card.add_child(column)
+        var art_frame := PanelContainer.new()
+        art_frame.custom_minimum_size = Vector2(0, 270)
+        var art_style := StyleBoxFlat.new()
+        art_style.bg_color = Color(data.color.r, data.color.g, data.color.b, 0.13)
+        art_style.set_corner_radius_all(12)
+        art_frame.add_theme_stylebox_override("panel", art_style)
+        column.add_child(art_frame)
         var portrait := TextureRect.new()
         portrait.texture = load(data.portrait)
-        portrait.custom_minimum_size = Vector2(0, 112)
+        portrait.custom_minimum_size = Vector2(0, 260)
+        portrait.size_flags_vertical = Control.SIZE_EXPAND_FILL
         portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-        portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-        column.add_child(portrait)
-        column.add_child(_make_label(data.name, 14))
-        column.add_child(_make_label(data.rank, 11, data.color))
-        column.add_child(_make_label(data.style, 10, Color("#bcb7d1")))
-        var choose_text := "✓ ВЫБРАН" if i == selected_index else "ВЫБРАТЬ"
-        column.add_child(_make_button(choose_text, _select_fighter.bind(i), data.color, Vector2(0, 34)))
+        portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+        art_frame.add_child(portrait)
+        var name_row := HBoxContainer.new()
+        name_row.add_child(_make_label(data.name, 16))
+        name_row.add_spacer(false)
+        if i == selected_index:
+            name_row.add_child(_make_label("★ SELECTED", 11, data.color))
+        column.add_child(name_row)
+        column.add_child(_make_label(data.rank + "  •  " + data.style, 11, data.color))
+        column.add_child(_make_label("ТЕХНИКА  /  " + tech.name, 11, Color("#e7d8ff")))
+        column.add_child(_make_label("ТЕРРИТОРИЯ  /  " + tech.domain, 10, Color("#bdb7d2")))
+        _add_stat(column, "ЗДОРОВЬЕ", int(data.hp), data.color)
+        _add_stat(column, "УРОН", int(data.power), data.color)
+        _add_stat(column, "СКОРОСТЬ", int(data.speed), data.color)
+        var choose_text := "✓ ВЫБРАН" if i == selected_index else "ВЫБРАТЬ БОЙЦА"
+        column.add_child(_make_button(choose_text, _select_fighter.bind(i), data.color, Vector2(0, 48)))
     var bottom := HBoxContainer.new()
-    bottom.add_child(_make_label("ВЫБРАН: " + str(FIGHTERS[selected_index].name), 15, FIGHTERS[selected_index].color))
+    bottom.add_child(_make_label("ВЫБРАН: " + str(FIGHTERS[selected_index].name), 14, FIGHTERS[selected_index].color))
     bottom.add_spacer(false)
-    bottom.add_child(_make_button("ДАЛЕЕ: ВЫБОР АРЕНЫ →", _show_arena_select, Color("#bd536b"), Vector2(285, 54)))
+    bottom.add_child(_make_button("ДАЛЕЕ: ВЫБОР АРЕНЫ →", _show_arena_select, Color("#bd536b"), Vector2(250, 50)))
     outer.add_child(bottom)
-
 func _show_arena_select() -> void:
     current_screen = "arena"
     var outer := _make_page("ВЫБЕРИ АРЕНУ", "Сначала выбери место битвы. После подтверждения начнётся бой.")
