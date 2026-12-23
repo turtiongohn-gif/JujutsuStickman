@@ -63,7 +63,7 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --path godot --export-debug "Android" build/JujutsuStickman-debug.apk
+          godot --headless --verbose --path godot --export-debug "Android" build/JujutsuStickman-debug.apk
           test -s build/JujutsuStickman-debug.apk
           file build/JujutsuStickman-debug.apk
 
