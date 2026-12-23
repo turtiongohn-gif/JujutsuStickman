@@ -1,0 +1,21 @@
+# Jujutsu Stickman Battles — Godot 4
+
+This folder is the start of the new 2D side-view game project. The old Android/Canvas prototype remains separate and is not being presented as the finished game.
+
+## Current milestone: combat graybox
+- Side-view arena and health bars
+- Player movement, jump, dash and four-hit combo counter
+- Basic enemy approach and attack behavior
+- Touchscreen controls
+- Fighter state machine (idle, run, jump, attack, hit, dash, KO)
+
+## Important
+The current fighters and Shibuya-like background are temporary debug drawings. They are **not** the final anime art. The next production steps are:
+1. Replace fighter debug drawings with original, properly animated sprite sheets.
+2. Add animation blending, frame timing, attack hitboxes and hurtboxes.
+3. Build character select, lobby, progression and rank UI.
+4. Add authored arena backgrounds, VFX, sound and music.
+5. Configure and test signed Android exports on real devices.
+
+## Run
+Open this folder in Godot 4.x and run `scenes/main.tscn`.
