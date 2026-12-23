@@ -155,6 +155,38 @@ func _draw() -> void:
             hair = Color("#b85d45")
             coat = Color("#b77739")
             trim = Color("#f4ce79")
+        4:
+            hair = Color("#dce6f6")
+            coat = Color("#26364f")
+            trim = Color("#c8d6ed")
+        5:
+            hair = Color("#344c3f")
+            coat = Color("#3d7558")
+            trim = Color("#a5d7a2")
+        6:
+            hair = Color("#d7e3dc")
+            coat = Color("#263e48")
+            trim = Color("#a8d7c8")
+        7:
+            hair = Color("#24242b")
+            coat = Color("#e7e0d2")
+            trim = Color("#29252d")
+        8:
+            hair = Color("#d4b96e")
+            coat = Color("#b89b56")
+            trim = Color("#eee0a6")
+        9:
+            hair = Color("#342a2b")
+            coat = Color("#5b4140")
+            trim = Color("#d8a18b")
+        10:
+            hair = Color("#522333")
+            coat = Color("#762c43")
+            trim = Color("#e88da2")
+        11:
+            hair = Color("#9aa0c9")
+            coat = Color("#555b91")
+            trim = Color("#c2b9ef")
         _:
             pass
     if flash_timer > 0.0:
@@ -204,6 +236,33 @@ func _draw() -> void:
     draw_line(Vector2(0, -143 + bob), Vector2(-2, -133 + bob), Color("#b87570"), 2)
     draw_line(Vector2(-5, -128 + bob), Vector2(5, -128 + bob), Color("#843e52"), 2)
     # Character-specific accents.
+    if appearance_id == 7:
+        draw_circle(Vector2(-25, -183 + bob), 14, hair)
+        draw_circle(Vector2(25, -183 + bob), 14, hair)
+        draw_circle(Vector2(-10, -145 + bob), 4, Color("#171923"))
+        draw_circle(Vector2(10, -145 + bob), 4, Color("#171923"))
+    elif appearance_id == 5:
+        draw_line(Vector2(20, -170 + bob), Vector2(47, -190 + bob), hair, 8)
+        draw_rect(Rect2(-18, -153 + bob, 36, 8), Color("#26352e"))
+    elif appearance_id == 6:
+        draw_rect(Rect2(-28, -116 + bob, 56, 23), Color("#e4e6ed"))
+        draw_line(Vector2(-15, -107 + bob), Vector2(15, -107 + bob), Color("#374d55"), 3)
+    elif appearance_id == 8:
+        draw_line(Vector2(-17, -150 + bob), Vector2(-5, -151 + bob), Color("#342a1f"), 5)
+        draw_line(Vector2(5, -151 + bob), Vector2(17, -150 + bob), Color("#342a1f"), 5)
+        draw_line(Vector2(-25, -145 + bob), Vector2(-4, -145 + bob), Color("#25232a"), 4)
+        draw_line(Vector2(4, -145 + bob), Vector2(25, -145 + bob), Color("#25232a"), 4)
+    elif appearance_id == 9:
+        draw_arc(Vector2(0, -160 + bob), 28, PI, TAU, 18, Color("#34272b"), 6)
+        draw_line(Vector2(-20, -122 + bob), Vector2(20, -122 + bob), Color("#ead2b6"), 5)
+    elif appearance_id == 10:
+        draw_line(Vector2(-18, -156 + bob), Vector2(-7, -149 + bob), Color("#8f344b"), 5)
+        draw_line(Vector2(7, -149 + bob), Vector2(18, -156 + bob), Color("#8f344b"), 5)
+        draw_circle(Vector2(-10, -145 + bob), 4, Color("#e84d6d"))
+        draw_circle(Vector2(10, -145 + bob), 4, Color("#e84d6d"))
+    elif appearance_id == 11:
+        draw_line(Vector2(-25, -130 + bob), Vector2(25, -130 + bob), Color("#b4b5d5"), 4)
+        draw_line(Vector2(-24, -120 + bob), Vector2(24, -120 + bob), Color("#b4b5d5"), 3)
     if appearance_id == 2:
         draw_line(Vector2(-24, -145 + bob), Vector2(24, -145 + bob), Color("#111a32"), 7)
         draw_circle(Vector2(-10, -145 + bob), 3, Color("#8cecff"))
