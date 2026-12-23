@@ -63,6 +63,7 @@ jobs:
           test -f godot/scenes/main.tscn
           test -d "$HOME/.local/share/godot/export_templates/4.3.stable"
           godot --headless --editor --path godot --quit
+          godot --headless --path godot --quit-after 3
 
       - name: Export Android APK
         run: |
