@@ -602,22 +602,14 @@ func _stop_right() -> void:
 
 func _draw() -> void:
     if current_screen == "battle":
-        var arena_texture: Texture2D = load(ARENAS[selected_arena].texture)
-        draw_texture_rect(arena_texture, Rect2(0, 0, 1280, 720), false)
-        # Ground shadow keeps fighters anchored to the floor while preserving the map artwork.
-        draw_rect(Rect2(0, FLOOR_Y, 1280, 150), Color(0.035, 0.035, 0.07, 0.58))
-        draw_line(Vector2(0, FLOOR_Y), Vector2(1280, FLOOR_Y), ARENAS[selected_arena].color.lightened(0.18), 4.0)
-        # Light ambient particles are tied to the selected location.
-        for i in range(26):
-            var x := fposmod(float(i * 83) + elapsed * (24.0 + float(selected_arena) * 13.0), 1280.0)
-            var y := fposmod(float(i * 47) + elapsed * (13.0 + float(selected_arena) * 8.0), 550.0)
-            var particle_color: Color = ARENAS[selected_arena].color
-            if selected_arena == 1:
-                draw_line(Vector2(x, y), Vector2(x - 9, y + 22), Color(particle_color.r, particle_color.g, particle_color.b, 0.34), 2.0)
-            else:
-                draw_circle(Vector2(x, y), 2.0 + float(i % 3), Color(particle_color.r, particle_color.g, particle_color.b, 0.38))
+        _draw_arena_background()
     else:
         draw_rect(Rect2(0, 0, 1280, 720), Color("#101326"))
+        draw_rect(Rect2(0, 0, 1280, 260), Color("#171a35"))
+        draw_circle(Vector2(1080, 120), 210, Color(0.38, 0.18, 0.48, 0.10))
+        for i in range(18):
+            var sx := fposmod(float(i * 113) + elapsed * 8.0, 1280.0)
+            draw_circle(Vector2(sx, fposmod(float(i * 67), 700.0)), 1.5, Color(0.75, 0.65, 1.0, 0.28))
     if current_screen == "battle" and is_instance_valid(player) and is_instance_valid(enemy):
         _draw_health_bar(Vector2(52, 36), 470, player.health, player.max_health, FIGHTERS[selected_index].name)
         _draw_health_bar(Vector2(758, 36), 470, enemy.health, enemy.max_health, enemy.fighter_name)
@@ -641,6 +633,82 @@ func _draw() -> void:
             draw_string(ThemeDB.fallback_font, popup.position, popup.text, HORIZONTAL_ALIGNMENT_CENTER, -1, 30, Color(popup.color.r, popup.color.g, popup.color.b, popup_alpha))
         if screen_flash > 0.0:
             draw_rect(Rect2(0, 0, 1280, 720), Color(1, 1, 1, screen_flash * 1.7))
+
+func _draw_arena_background() -> void:
+    var accent: Color = ARENAS[selected_arena].color
+    var sky_top := Color("#090d20")
+    var sky_mid := Color("#202342")
+    if selected_arena == 2:
+        sky_top = Color("#101b2c")
+        sky_mid = Color("#293b50")
+    elif selected_arena == 3:
+        sky_top = Color("#170b1c")
+        sky_mid = Color("#482039")
+    draw_rect(Rect2(0, 0, 1280, 720), sky_top)
+    draw_rect(Rect2(0, 190, 1280, 360), sky_mid)
+    draw_circle(Vector2(1040, 150), 105, Color(accent.r, accent.g, accent.b, 0.20))
+    draw_circle(Vector2(1040, 150), 68, Color(accent.r, accent.g, accent.b, 0.12))
+    if selected_arena == 0:
+        # Tokyo Jujutsu High: tiled roofs, stone wall, cherry trees.
+        draw_rect(Rect2(0, 270, 1280, 250), Color("#25263c"))
+        for bx in [55, 390, 825, 1100]:
+            draw_rect(Rect2(bx, 225, 210, 300), Color("#343047"))
+            draw_polygon(PackedVector2Array([Vector2(bx - 30, 235), Vector2(bx + 105, 150), Vector2(bx + 240, 235)]), [Color("#161d31")])
+            for wx in range(3):
+                draw_rect(Rect2(bx + 28 + wx * 58, 285, 28, 72), Color("#d9a8b8", 0.45))
+        for tx in [120, 690, 1140]:
+            draw_rect(Rect2(tx, 300, 12, 210), Color("#594052"))
+            for k in range(5):
+                draw_circle(Vector2(tx + 10 + sin(float(k)) * 32, 260 - k * 23), 48, Color("#bd668d", 0.52))
+    elif selected_arena == 1:
+        # Shibuya crossing: dense skyline, lit windows, signs and neon.
+        for i in range(8):
+            var bx := i * 165 - 20
+            var bh := 190 + (i * 73 % 230)
+            draw_rect(Rect2(bx, 510 - bh, 145, bh), Color("#111a31") if i % 2 == 0 else Color("#1c1b37"))
+            for row in range(5):
+                for col in range(3):
+                    draw_rect(Rect2(bx + 16 + col * 38, 535 - bh + row * 42, 18, 24), Color("#48c6e8", 0.55) if (row + col + i) % 3 == 0 else Color("#df4b91", 0.42))
+        draw_rect(Rect2(445, 295, 350, 105), Color("#13182c"), false, 5.0)
+        draw_rect(Rect2(460, 310, 320, 20), Color("#e74c9a"))
+        draw_string(ThemeDB.fallback_font, Vector2(520, 375), "SHIBUYA 109", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color("#e9d8ff"))
+        draw_line(Vector2(0, 495), Vector2(1280, 495), Color("#d64baf"), 5.0)
+    elif selected_arena == 2:
+        # Underground metro: tiled walls, columns and train.
+        draw_rect(Rect2(0, 210, 1280, 330), Color("#27394b"))
+        for i in range(13):
+            draw_rect(Rect2(i * 100, 230, 94, 210), Color("#34485b"), false, 3.0)
+        draw_rect(Rect2(80, 320, 1120, 185), Color("#111b2b"))
+        draw_rect(Rect2(100, 345, 1080, 105), Color("#607284"))
+        for i in range(9):
+            draw_rect(Rect2(125 + i * 115, 360, 82, 62), Color("#9bc4d0", 0.55))
+        for x in [220, 560, 900, 1180]:
+            draw_rect(Rect2(x, 120, 35, 430), Color("#1b2a3d"))
+        draw_line(Vector2(0, 520), Vector2(1280, 520), Color("#e0bd79"), 7.0)
+    else:
+        # Cursed shrine: torii gates, moon and temple silhouette.
+        draw_circle(Vector2(1020, 145), 112, Color("#a52c50", 0.85))
+        draw_rect(Rect2(0, 365, 1280, 180), Color("#281426"))
+        for i in range(3):
+            var scale := 1.0 - float(i) * 0.18
+            var cx := 640.0
+            var y := 210.0 + float(i) * 72.0
+            draw_rect(Rect2(cx - 320 * scale, y, 22 * scale, 320 * scale), Color("#7d263f"))
+            draw_rect(Rect2(cx + 298 * scale, y, 22 * scale, 320 * scale), Color("#7d263f"))
+            draw_rect(Rect2(cx - 370 * scale, y, 740 * scale, 28 * scale), Color("#b83d5b"))
+            draw_rect(Rect2(cx - 395 * scale, y - 10, 790 * scale, 16 * scale), Color("#e15c75"))
+        draw_polygon(PackedVector2Array([Vector2(470, 390), Vector2(640, 275), Vector2(810, 390)]), [Color("#15101f")])
+        draw_rect(Rect2(505, 390, 270, 140), Color("#211426"))
+    # Shared ground plane, perspective markings and ambient particles.
+    draw_rect(Rect2(0, 520, 1280, 200), Color("#0c1121", 0.94))
+    draw_line(Vector2(0, FLOOR_Y), Vector2(1280, FLOOR_Y), accent.lightened(0.25), 5.0)
+    for i in range(26):
+        var x := fposmod(float(i * 83) + elapsed * (24.0 + float(selected_arena) * 13.0), 1280.0)
+        var y := fposmod(float(i * 47) + elapsed * (13.0 + float(selected_arena) * 8.0), 500.0)
+        if selected_arena == 1:
+            draw_line(Vector2(x, y), Vector2(x - 9, y + 22), Color(accent.r, accent.g, accent.b, 0.38), 2.0)
+        else:
+            draw_circle(Vector2(x, y), 2.0 + float(i % 3), Color(accent.r, accent.g, accent.b, 0.38))
 
 func _draw_health_bar(pos: Vector2, width: float, value: float, maximum: float, label: String) -> void:
     draw_string(ThemeDB.fallback_font, pos + Vector2(0, -8), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
